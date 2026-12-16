@@ -25,26 +25,28 @@ public interface PageIdResolver {
 	public void cache(PageTitle title, int id);
 
 	public default @Nullable PageRef createPageRef(@Nullable Integer pageid, @Nullable String title) {
-		return PageRef.of(this, pageid, title);
+		return PageRef.create(this, pageid, title == null ? null : PageTitle.of(title));
 	}
 
 	public default @Nullable PageRef createPageRef(@Nullable Integer pageid, @Nullable PageTitle title) {
-		return PageRef.of(this, pageid, title);
+		return PageRef.create(this, pageid, title);
 	}
 
 	public default @Nullable PageRef createPageRef(@Nullable String title) {
-		return PageRef.of(this, title);
+		return PageRef.create(this, null, title == null ? null : PageTitle.of(title));
 	}
 
 	public default @Nullable PageRef createPageRef(int pageid) {
-		return PageRef.of(this, pageid);
+		return PageRef.create(this, pageid, null);
 	}
 
 	public default @Nullable PageRef createPageRef(@Nullable PageTitle title) {
-		return PageRef.of(this, title);
+		return PageRef.create(this, null, title);
 	}
 
 	public default @Nullable PageRef createPageRef(NS ns, @Nullable String name) {
-		return PageRef.of(this, ns, name);
+		if(name == null)
+			return null;
+		return PageRef.create(this, null, PageTitle.of(ns, name));
 	}
 }

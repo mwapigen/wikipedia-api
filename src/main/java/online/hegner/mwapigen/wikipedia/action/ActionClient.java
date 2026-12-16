@@ -22,15 +22,17 @@ import online.hegner.mwapigen.wikipedia.common.Exceptions.MissingPageException;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.PageCache;
 import online.hegner.mwapigen.wikipedia.common.PageRef;
+import online.hegner.mwapigen.wikipedia.common.PageRefCreator;
 import online.hegner.mwapigen.wikipedia.common.PageTitle;
 import online.hegner.mwapigen.wikipedia.common.RetryStrategy;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JavaType;
 
 @Slf4j
-public class ActionClient {
+public class ActionClient implements PageRefCreator {
 
 	@Getter
 	private final String botname;
@@ -91,28 +93,34 @@ public class ActionClient {
 		return executor.page(title);
 	}
 
-	public @Nullable PageRef createPageRef(@Nullable Integer pageid, @Nullable String title) {
-		return executor.createPageRef(pageid, title);
+	@Override
+	public PageRef createPageRef(int pageid, @NonNull String title) {
+		return PageRef.of(executor, pageid, title);
 	}
 
-	public @Nullable PageRef createPageRef(@Nullable Integer pageid, @Nullable PageTitle title) {
-		return executor.createPageRef(pageid, title);
+	@Override
+	public PageRef createPageRef(int pageid, @NonNull PageTitle title) {
+		return PageRef.of(executor, pageid, title);
 	}
 
-	public @Nullable PageRef createPageRef(@Nullable String title) {
-		return executor.createPageRef(title);
+	@Override
+	public PageRef createPageRef(@NonNull String title) {
+		return PageRef.of(executor, title);
 	}
 
-	public @Nullable PageRef createPageRef(int pageid) {
-		return executor.createPageRef(pageid);
+	@Override
+	public PageRef createPageRef(int pageid) {
+		return PageRef.of(executor, pageid);
 	}
 
-	public @Nullable PageRef createPageRef(@Nullable PageTitle title) {
-		return executor.createPageRef(title);
+	@Override
+	public PageRef createPageRef(@NonNull PageTitle title) {
+		return PageRef.of(executor, title);
 	}
 
-	public @Nullable PageRef createPageRef(NS ns, @Nullable String name) {
-		return executor.createPageRef(ns, name);
+	@Override
+	public PageRef createPageRef(@NonNull NS ns, @NonNull String name) {
+		return PageRef.of(executor, ns, name);
 	}
 
 	public @Nullable String getWikitext(ContainsPageRef page) throws MissingPageException {
