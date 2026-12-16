@@ -1,0 +1,25 @@
+package online.hegner.mwapigen.wikipedia.action.parameters;
+
+import com.fasterxml.jackson.annotation.JsonValue;
+import online.hegner.mwapigen.wikipedia.Site;
+import online.hegner.mwapigen.wikipedia.action.common.Module;
+import online.hegner.mwapigen.wikipedia.action.common.Submodule;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+/** If set, a new entity will be created. Set this to the type of the entity you want to create. */
+@Getter
+@RequiredArgsConstructor
+public enum Wbsetdescription_new {
+	/** supported by: WIKIDATA */
+	ITEM("item", java.util.EnumSet.of(Site.WIKIDATA)),
+	/** supported by: COMMONS */
+	MEDIAINFO("mediainfo", java.util.EnumSet.of(Site.COMMONS)),
+	/** supported by: WIKIDATA */
+	PROPERTY("property", java.util.EnumSet.of(Site.WIKIDATA));
+	private final String jsonValue;
+	private final java.util.EnumSet<Site> supportedSites;
+}

@@ -1,0 +1,103 @@
+package online.hegner.mwapigen.wikipedia.action.modules;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BinaryOperator;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import lombok.NonNull;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
+import online.hegner.mwapigen.wikipedia.Site;
+import online.hegner.mwapigen.wikipedia.action.common.Module;
+import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
+import online.hegner.mwapigen.wikipedia.action.common.Submodule;
+import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
+import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
+import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
+import online.hegner.mwapigen.wikipedia.common.NS;
+import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import org.jspecify.annotations.Nullable;
+import online.hegner.mwapigen.wikipedia.action.parameters.FlowViewTopicHistoryFormat;
+import online.hegner.mwapigen.wikipedia.action.parameters.FlowSubmodule.FlowSubmoduleModule;
+
+/**
+ * View the revision history of a topic.
+ *
+ * <p>API documentation: <a
+ * href="https://www.mediawiki.org/wiki/Extension:Flow/API#view-topic-history">https://www.mediawiki.org/wiki/Extension:Flow/API#view-topic-history</a>
+ */
+public class FlowViewTopicHistory implements Module, FlowSubmoduleModule {
+	public static FlowViewTopicHistory create() {
+		return new FlowViewTopicHistory();
+	}
+
+	private FlowViewTopicHistory() {}
+
+	private @Nullable FlowViewTopicHistoryFormat format;
+
+	/** Format to return the content in. */
+	public FlowViewTopicHistory format(FlowViewTopicHistoryFormat format) {
+		this.format = format;
+		return this;
+	}
+
+	/** Format to return the content in. */
+	public @Nullable FlowViewTopicHistoryFormat getFormat() {
+		return this.format;
+	}
+
+	@Override
+	public java.util.EnumSet<Site> supportedSites() {
+		return java.util.EnumSet.of(
+				Site.EN_WIKTIONARY, Site.FR, Site.COMMONS, Site.WIKIDATA, Site.MWORG);
+	}
+
+	public String toString() {
+		var sb = new StringBuilder().append("FlowViewTopicHistory(");
+		{
+			var __value_format = format;
+			if (__value_format != null) {
+				sb.append("vthformat").append("=").append(__value_format.getJsonValue());
+				sb.append(", ");
+			}
+		}
+		return sb.append(")").toString();
+	}
+
+	@Override
+	public void buildRequest(RequestContext ctx) {
+		{
+			var __value_format = format;
+			if (__value_format != null) {
+				ctx.addParameter("vthformat", __value_format.getJsonValue());
+			}
+		}
+	}
+
+	private final Builder builder = new Builder();
+
+	@Override
+	public Builder builder() {
+		return builder;
+	}
+
+	private class Builder extends Module.Builder {
+		@Override
+		public void forEachModule(Consumer<Module> c) {
+			c.accept(FlowViewTopicHistory.this);
+		}
+
+		@Override
+		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+			T value = map.apply(FlowViewTopicHistory.this);
+			return value;
+		}
+
+		@Override
+		protected boolean internalRequiresPost() {
+			return false;
+		}
+	}
+}

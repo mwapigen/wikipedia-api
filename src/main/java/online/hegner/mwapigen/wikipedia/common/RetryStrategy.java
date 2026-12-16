@@ -1,0 +1,20 @@
+package online.hegner.mwapigen.wikipedia.common;
+
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Pluggable retry policy used by the executor. The default implementation is
+ * {@link Retry#DEFAULT}; pass a custom implementation to an executor
+ * or client constructor to change retry/backoff behavior.
+ */
+public interface RetryStrategy {
+
+	/**
+	 * Executes {@code action}, invoking {@code onFailure} after each failed
+	 * attempt so the caller can decide whether another attempt is useful.
+	 */
+	<T> @Nullable T execute(Callable<T> action, Consumer<Retry.RetryContext> onFailure) throws Exception;
+}
