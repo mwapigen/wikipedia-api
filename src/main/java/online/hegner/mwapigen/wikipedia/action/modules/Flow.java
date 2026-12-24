@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.FlowSubmodule;
 import online.hegner.mwapigen.wikipedia.action.parameters.FlowSubmodule.FlowSubmoduleModule;
@@ -30,15 +32,15 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * <p>API documentation: <a
  * href="https://www.mediawiki.org/wiki/Extension:Flow/API">https://www.mediawiki.org/wiki/Extension:Flow/API</a>
  */
-public class Flow implements Module, MainActionModule {
+public class Flow implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param submodule The Structured Discussions submodule to invoke.
 	 */
-	public static Flow create(@NonNull FlowSubmoduleModule submodule) {
+	public static Flow create(@NonNull FlowSubmoduleModule<?> submodule) {
 		return new Flow(submodule);
 	}
 
-	private Flow(@NonNull FlowSubmoduleModule submodule) {
+	private Flow(@NonNull FlowSubmoduleModule<?> submodule) {
 		this.submodule = FlowSubmodule.createSubmodule(submodule);
 	}
 
@@ -138,7 +140,7 @@ public class Flow implements Module, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Flow.this);
 			if (submodule != null) {
 				submodule.getValue().builder().forEachModule(c);
@@ -146,7 +148,7 @@ public class Flow implements Module, MainActionModule {
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Flow.this);
 			if (submodule != null) {
 				value = reduce.apply(value, submodule.getValue().builder().mapReduce(map, reduce));

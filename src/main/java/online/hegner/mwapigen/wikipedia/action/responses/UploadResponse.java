@@ -3,9 +3,12 @@ package online.hegner.mwapigen.wikipedia.action.responses;
 import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Map;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,6 +28,9 @@ import tools.jackson.databind.JsonNode;
 @ToString(callSuper = true)
 public class UploadResponse extends AnyJson implements ApiResponse {
 
+	/**
+	 * Possible outcomes of an upload request.
+	 */
 	public enum Result {
 		Success,
 		Warning,
@@ -33,14 +39,35 @@ public class UploadResponse extends AnyJson implements ApiResponse {
 		Failure
 	}
 
-	private @Nullable Result result;
-	private @Nullable String filename;
+	private Result result;
+	private @Nullable PageTitle filename;
 	private @Nullable String filekey;
 	/** backward-compatible alias of {@link #filekey} */
 	private @Nullable String sessionkey;
 	/** async/chunked upload stage, e.g. {@code uploading}, {@code assembling}, {@code queued} */
 	private @Nullable String stage;
 	private @Nullable Long offset;
-	private @Nullable Map<String, JsonNode> warnings;
+	private @Nullable UploadWarnings warnings;
 	private @Nullable ImageInfo imageinfo;
+
+	/** Typical upload warning fields; unknown warning keys remain in AnyJson. */
+	@Getter
+	@Setter
+	@EqualsAndHashCode(callSuper = true)
+	@ToString(callSuper = true)
+	public static class UploadWarnings extends AnyJson {
+		private @Nullable PageTitle exists;
+		private @Nullable List<PageTitle> duplicate;
+		@JsonProperty("duplicate-archive")
+		private @Nullable PageTitle duplicateArchive;
+		private @Nullable PageTitle fileexists;
+		private @Nullable PageTitle filemissing;
+		private @Nullable PageTitle badfilename;
+		private @Nullable PageTitle emptyfile;
+		private @Nullable PageTitle filewasdeleted;
+		@JsonProperty("no-change")
+		private @Nullable PageTitle noChange;
+		@JsonProperty("verification-error")
+		private @Nullable JsonNode verificationError;
+	}
 }

@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -21,7 +24,7 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class PostArticleguidanceV1OutlineDraftByTypesRequest extends AnyJson {
 	/** text parameter */
-	private @Nullable String text;
+	private String text;
 
 	/**
 	 * CSRF token. *Required** if authenticating via the MediaWiki-Session-CookieSessionProvider

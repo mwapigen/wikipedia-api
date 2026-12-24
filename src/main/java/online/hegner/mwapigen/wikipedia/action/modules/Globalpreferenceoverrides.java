@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.GlobalpreferenceoverridesResetkinds;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
@@ -28,7 +30,8 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * <p>API documentation: <a
  * href="https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:GlobalPreferences/API">https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:GlobalPreferences/API</a>
  */
-public class Globalpreferenceoverrides implements Module, TokenModule, MainActionModule {
+public class Globalpreferenceoverrides
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	public static Globalpreferenceoverrides create() {
 		return new Globalpreferenceoverrides();
 	}
@@ -260,12 +263,12 @@ public class Globalpreferenceoverrides implements Module, TokenModule, MainActio
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Globalpreferenceoverrides.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Globalpreferenceoverrides.this);
 			return value;
 		}

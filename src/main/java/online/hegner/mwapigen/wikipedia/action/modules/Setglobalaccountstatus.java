@@ -14,17 +14,20 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.SetglobalaccountstatusHidden;
 import online.hegner.mwapigen.wikipedia.action.parameters.SetglobalaccountstatusLocked;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
 
 /** Hide or lock (or unhide or unlock) a global user account. */
-public class Setglobalaccountstatus implements Module, TokenModule, MainActionModule {
+public class Setglobalaccountstatus
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param user User to change the status of.
 	 */
@@ -215,12 +218,12 @@ public class Setglobalaccountstatus implements Module, TokenModule, MainActionMo
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Setglobalaccountstatus.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Setglobalaccountstatus.this);
 			return value;
 		}

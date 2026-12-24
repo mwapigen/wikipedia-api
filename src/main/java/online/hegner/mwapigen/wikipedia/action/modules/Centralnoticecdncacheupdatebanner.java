@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
 
@@ -25,7 +27,8 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * Request the purge of banner content stored in the CDN (front-end) cache for anonymous users, for
  * the requested banner and language
  */
-public class Centralnoticecdncacheupdatebanner implements Module, TokenModule, MainActionModule {
+public class Centralnoticecdncacheupdatebanner
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param banner Name of the banner whose content should be purged
 	 * @param language Language of the banner content to purge
@@ -126,12 +129,12 @@ public class Centralnoticecdncacheupdatebanner implements Module, TokenModule, M
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Centralnoticecdncacheupdatebanner.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Centralnoticecdncacheupdatebanner.this);
 			return value;
 		}

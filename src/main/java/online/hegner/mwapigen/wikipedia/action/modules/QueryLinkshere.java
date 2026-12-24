@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryLinkshereProp;
@@ -39,13 +41,13 @@ import online.hegner.mwapigen.wikipedia.action.parameters.WatchGenerator.WatchGe
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryBacklinksprop.php">includes/Api/ApiQueryBacklinksprop.php</a>
  */
 public class QueryLinkshere
-		implements Module,
-				PurgeGeneratorModule,
-				QueryGeneratorModule,
-				QueryPropModule,
-				SetnotificationtimestampGeneratorModule,
-				TemplatedataGeneratorModule,
-				WatchGeneratorModule {
+		implements Module<ApiResponse>,
+				PurgeGeneratorModule<ApiResponse>,
+				QueryGeneratorModule<ApiResponse>,
+				QueryPropModule<ApiResponse>,
+				SetnotificationtimestampGeneratorModule<ApiResponse>,
+				TemplatedataGeneratorModule<ApiResponse>,
+				WatchGeneratorModule<ApiResponse> {
 	public static QueryLinkshere create() {
 		return new QueryLinkshere();
 	}
@@ -252,12 +254,12 @@ public class QueryLinkshere
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryLinkshere.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryLinkshere.this);
 			return value;
 		}

@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Page without content */
 @Getter
@@ -23,7 +26,7 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 public class PageByTitleResponse extends AnyJson {
 	/** Page content type */
 	@JsonProperty("content_model")
-	private @Nullable String contentModel;
+	private String contentModel;
 
 	/** Latest page content in HTML, following the HTML specification */
 	private @Nullable String html;
@@ -33,16 +36,16 @@ public class PageByTitleResponse extends AnyJson {
 	private @Nullable String htmlUrl;
 
 	/** Page identifier */
-	private @Nullable Long id;
+	private PageId id;
 
 	/** Page title in URL-friendly format */
-	private @Nullable String key;
+	private PageTitle key;
 
 	/** Information about the latest revision */
-	private @Nullable PageLatest latest;
+	private PageLatest latest;
 
 	/** Information about the wiki's license */
-	private @Nullable License license;
+	private License license;
 
 	/** API route to access information about the target of a wiki redirect */
 	@JsonProperty("redirect_url")
@@ -52,5 +55,5 @@ public class PageByTitleResponse extends AnyJson {
 	private @Nullable String source;
 
 	/** Page title */
-	private @Nullable String title;
+	private PageTitle title;
 }

@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Location of the line in bytes from the beginning of the page */
 @Getter
@@ -22,8 +25,8 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetRevisionByFromCompareByToResponseDiffItemOffset extends AnyJson {
 	/** First byte of the line in the `from` revision, or null if the line doesn't exist */
-	private @Nullable Long from;
+	private Long from;
 
 	/** First byte of the line in the `to` revision, or null if the line doesn't exist */
-	private @Nullable Long to;
+	private Long to;
 }

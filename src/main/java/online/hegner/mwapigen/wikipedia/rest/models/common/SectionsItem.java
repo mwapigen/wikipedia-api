@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -21,11 +24,11 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class SectionsItem extends AnyJson {
 	/** Contents of the heading line in source format */
-	private @Nullable String heading;
+	private String heading;
 
 	/** Heading level */
-	private @Nullable Long level;
+	private Long level;
 
 	/** Location of the section, in bytes from the beginning of the page */
-	private @Nullable Long offset;
+	private Long offset;
 }

@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Search results */
 @Getter
@@ -22,5 +25,5 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class SearchResponse extends AnyJson {
 	/** List of search result pages */
-	private @Nullable List<PagesItem> pages;
+	private List<PagesItem> pages;
 }

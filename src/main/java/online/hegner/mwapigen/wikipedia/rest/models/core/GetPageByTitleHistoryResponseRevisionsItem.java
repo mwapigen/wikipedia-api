@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import online.hegner.mwapigen.wikipedia.rest.models.common.*;
 
 @Getter
@@ -22,23 +25,23 @@ import online.hegner.mwapigen.wikipedia.rest.models.common.*;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetPageByTitleHistoryResponseRevisionsItem extends AnyJson {
 	/** The comment the author associated with the revision */
-	private @Nullable String comment;
+	private String comment;
 
 	/** The difference in size compared to the previous revision. */
-	private @Nullable Long delta;
+	private Long delta;
 
 	/** Revision id */
-	private @Nullable Long id;
+	private Long id;
 
 	/** Whether or not this is a minor edit */
-	private @Nullable Boolean minor;
+	private Boolean minor;
 
 	/** Size of this revision in bytes */
-	private @Nullable Long size;
+	private Long size;
 
 	/** Revision timestamp */
-	private @Nullable Instant timestamp;
+	private Instant timestamp;
 
 	/** Information about the user who made the revision */
-	private @Nullable User user;
+	private User user;
 }

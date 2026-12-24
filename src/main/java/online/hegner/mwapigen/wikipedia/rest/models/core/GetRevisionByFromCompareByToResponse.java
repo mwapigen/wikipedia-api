@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import online.hegner.mwapigen.wikipedia.rest.models.common.*;
 
 /** Revision comparison */
@@ -23,11 +26,11 @@ import online.hegner.mwapigen.wikipedia.rest.models.common.*;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetRevisionByFromCompareByToResponse extends AnyJson {
 	/** Differences between revisions */
-	private @Nullable List<GetRevisionByFromCompareByToResponseDiffItem> diff;
+	private List<GetRevisionByFromCompareByToResponseDiffItem> diff;
 
 	/** Revision used as the base for comparison */
-	private @Nullable To from;
+	private To from;
 
 	/** Revision compared to the base revision */
-	private @Nullable To to;
+	private To to;
 }

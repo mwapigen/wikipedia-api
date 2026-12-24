@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import online.hegner.mwapigen.wikipedia.rest.models.common.*;
 
 /** Page with source (usually wikitext) */
@@ -27,26 +30,26 @@ public class PutPageByTitleResponse extends AnyJson {
 
 	/** Page content type */
 	@JsonProperty("content_model")
-	private @Nullable String contentModel;
+	private String contentModel;
 
 	/** Page identifier */
-	private @Nullable Long id;
+	private PageId id;
 
 	/** Page title in URL-friendly format */
-	private @Nullable String key;
+	private PageTitle key;
 
 	/** Information about the latest revision */
-	private @Nullable PutPageByTitleResponseLatest latest;
+	private PutPageByTitleResponseLatest latest;
 
 	/** Information about the wiki's license */
-	private @Nullable License license;
+	private License license;
 
 	/** Included only if the x-restbase-compat header is used to activate RESTBase compatibility */
 	private @Nullable Long namespace;
 
 	/** Included only if the x-restbase-compat header is used to activate RESTBase compatibility */
 	@JsonProperty("page_id")
-	private @Nullable Long pageId;
+	private @Nullable PageId pageId;
 
 	/** Included only if the x-restbase-compat header is used to activate RESTBase compatibility */
 	@JsonProperty("page_language")
@@ -62,7 +65,7 @@ public class PutPageByTitleResponse extends AnyJson {
 	private @Nullable Long rev;
 
 	/** Latest page content in the format specified by the content_model property */
-	private @Nullable String source;
+	private String source;
 
 	/** Included only if the x-restbase-compat header is used to activate RESTBase compatibility */
 	private @Nullable List<String> tags;
@@ -71,7 +74,7 @@ public class PutPageByTitleResponse extends AnyJson {
 	private @Nullable String tid;
 
 	/** Page title */
-	private @Nullable String title;
+	private PageTitle title;
 
 	/** Included only if the x-restbase-compat header is used to activate RESTBase compatibility */
 	@JsonProperty("user_id")

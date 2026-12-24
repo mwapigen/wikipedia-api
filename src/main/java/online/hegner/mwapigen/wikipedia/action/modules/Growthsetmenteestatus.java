@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.GrowthsetmenteestatusState;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
@@ -26,7 +28,8 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * Set mentee's status (allows mentees to enable/disable mentorship module, or to opt-out entirely,
  * which deletes the mentee/mentor relationship)
  */
-public class Growthsetmenteestatus implements Module, TokenModule, MainActionModule {
+public class Growthsetmenteestatus
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param state New status of the mentee (warning: setting this to optout will permanently
 	 *	 deletes mentee/mentor relationship)
@@ -109,12 +112,12 @@ public class Growthsetmenteestatus implements Module, TokenModule, MainActionMod
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Growthsetmenteestatus.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Growthsetmenteestatus.this);
 			return value;
 		}

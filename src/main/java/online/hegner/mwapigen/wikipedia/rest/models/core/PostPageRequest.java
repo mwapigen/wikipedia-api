@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -24,17 +27,17 @@ public class PostPageRequest extends AnyJson {
 	 * Reason for editing the page. To allow the comment to be filled in by the server, use
 	 * "comment: null."
 	 */
-	private @Nullable String comment;
+	private String comment;
 
 	/** Page content format: wikitext (default), css, javascript, json, or text. */
 	@JsonProperty("content_model")
 	private @Nullable String contentModel;
 
 	/** Page content in the format specified by the content_model property */
-	private @Nullable String source;
+	private String source;
 
 	/** Page title. Visit individual wikis for policies about page title formats and characters. */
-	private @Nullable String title;
+	private MWRef title;
 
 	/**
 	 * CSRF token. *Required** if authenticating via the MediaWiki-Session-CookieSessionProvider

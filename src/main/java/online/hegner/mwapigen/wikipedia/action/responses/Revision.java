@@ -46,6 +46,9 @@ public class Revision extends AnyJson {
 	private @Nullable String content;
 	private @Nullable String contentformat;
 
+	/**
+	 * One revision content slot.
+	 */
 	@Getter
 	@Setter
 	@EqualsAndHashCode(callSuper = true)

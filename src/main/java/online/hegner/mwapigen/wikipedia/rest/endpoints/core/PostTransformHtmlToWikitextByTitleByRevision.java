@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.Site;
-import online.hegner.mwapigen.wikipedia.common.PageTitle;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
 import online.hegner.mwapigen.wikipedia.rest.RestAction;
 import online.hegner.mwapigen.wikipedia.rest.RestRequestContext;
 import online.hegner.mwapigen.wikipedia.rest.RestResponseContext;
@@ -33,7 +33,7 @@ public class PostTransformHtmlToWikitextByTitleByRevision implements RestAction<
 	}
 
 	public static PostTransformHtmlToWikitextByTitleByRevision create(
-			PageTitle title, String revision) {
+			MWRef title, String revision) {
 		return new PostTransformHtmlToWikitextByTitleByRevision(title.toFullTitle(), revision);
 	}
 

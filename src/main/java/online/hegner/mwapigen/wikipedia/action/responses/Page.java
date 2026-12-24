@@ -6,14 +6,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.common.NS;
-import online.hegner.mwapigen.wikipedia.common.PageRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageRefFull;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,10 +33,10 @@ import tools.jackson.databind.JsonNode;
 @Setter
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class Page extends AnyJson implements ContainsPageRef {
+public class Page extends AnyJson {
 
 	@JsonUnwrapped
-	private @Nullable PageRef page;
+	private PageRefFull page;
 	private @Nullable NS ns;
 
 	private @Nullable Boolean missing;
@@ -62,8 +62,8 @@ public class Page extends AnyJson implements ContainsPageRef {
 	private @Nullable Integer visitingwatchers;
 	/** empty string or an ISO-8601 timestamp */
 	private @Nullable String notificationtimestamp;
-	private @Nullable Long talkid;
-	private @Nullable Long subjectid;
+	private @Nullable PageId talkid;
+	private @Nullable PageId subjectid;
 
 	private @Nullable String fullurl;
 	private @Nullable String editurl;
@@ -83,28 +83,38 @@ public class Page extends AnyJson implements ContainsPageRef {
 	/** {@code list=querypage} result value (a timestamp or a number as string) */
 	private @Nullable String value;
 	private @Nullable Instant timestamp;
-	/** {@code list=querypage} special-page columns, keyed by column name */
-	private @Nullable Map<String, JsonNode> databaseResult;
+	/** {@code list=querypage} database row columns not mapped to standard fields */
+	private @Nullable DatabaseResult databaseResult;
 
-	/** the known page id, or null when the response only carried a title */
-	@JsonIgnore
-	public @Nullable Integer getPageid() {
-		var ref = page;
-		return ref == null ? null : ref.getPageid();
-	}
-
-	/** the title as a prefixed string, or null when the response only carried an id */
-	@JsonIgnore
-	public @Nullable String getTitle() {
-		var ref = page;
-		if(ref == null)
-			return null;
-		var title = ref.getTitle();
-		return title == null ? null : title.toFullTitle();
-	}
-
-	@Override
-	public @Nullable PageRef toPageRef() {
-		return page;
+	/**
+	 * Extra database columns returned by {@code list=querypage}. The standard
+	 * querycache columns and common page columns are typed; any other column
+	 * remains available through {@link AnyJson#get(String)}.
+	 */
+	@Getter
+	@Setter
+	@EqualsAndHashCode(callSuper = true)
+	@ToString(callSuper = true)
+	public static class DatabaseResult extends AnyJson {
+		/** querycache type name */
+		@JsonProperty("qc_type")
+		private @Nullable String qcType;
+		@JsonProperty("qc_namespace")
+		private @Nullable Integer qcNamespace;
+		@JsonProperty("qc_title")
+		private @Nullable PageTitle qcTitle;
+		@JsonProperty("qc_value")
+		private @Nullable Long qcValue;
+		/** page table columns exposed by some special QueryPage queries */
+		@JsonProperty("page_id")
+		private @Nullable PageId pageId;
+		@JsonProperty("page_namespace")
+		private @Nullable Integer pageNamespace;
+		@JsonProperty("page_title")
+		private @Nullable PageTitle pageTitle;
+		@JsonProperty("page_len")
+		private @Nullable Long pageLen;
+		@JsonProperty("page_is_redirect")
+		private @Nullable Boolean pageIsRedirect;
 	}
 }

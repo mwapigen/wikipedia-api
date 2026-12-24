@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.FlowEditTopicSummaryFormat;
 import online.hegner.mwapigen.wikipedia.action.parameters.FlowSubmodule.FlowSubmoduleModule;
@@ -28,7 +30,8 @@ import online.hegner.mwapigen.wikipedia.action.parameters.FlowSubmodule.FlowSubm
  * <p>API documentation: <a
  * href="https://www.mediawiki.org/wiki/Extension:Flow/API#edit-topic-summary">https://www.mediawiki.org/wiki/Extension:Flow/API#edit-topic-summary</a>
  */
-public class FlowEditTopicSummary implements Module, TokenModule, FlowSubmoduleModule {
+public class FlowEditTopicSummary
+		implements Module<ApiResponse>, TokenModule, FlowSubmoduleModule<ApiResponse> {
 	/**
 	 * @param summary Content for the summary.
 	 */
@@ -158,12 +161,12 @@ public class FlowEditTopicSummary implements Module, TokenModule, FlowSubmoduleM
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(FlowEditTopicSummary.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(FlowEditTopicSummary.this);
 			return value;
 		}

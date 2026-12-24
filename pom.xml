@@ -5,7 +5,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>online.hegner.mwapigen</groupId>
 	<artifactId>wikipedia-api</artifactId>
-	<version>0.1.0.20261216</version>
+	<version>0.2.0.20261224</version>
 	<packaging>jar</packaging>
 
 	<name>online.hegner.mwapigen:wikipedia-api</name>
@@ -233,7 +233,7 @@
 						<extensions>true</extensions>
 						<configuration>
 							<publishingServerId>central</publishingServerId>
-							<deploymentName>wikipedia-api-0.1.0.20261216</deploymentName>
+							<deploymentName>wikipedia-api-0.2.0.20261224</deploymentName>
 							<autoPublish>true</autoPublish>
 							<waitUntil>published</waitUntil>
 						</configuration>

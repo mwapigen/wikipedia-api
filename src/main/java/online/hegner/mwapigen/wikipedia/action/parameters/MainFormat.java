@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.wikipedia.Site;
 import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -27,18 +28,19 @@ public enum MainFormat {
 	XML("xml", Xml.class, Site.SET_ALL),
 	XMLFM("xmlfm", Xmlfm.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends MainFormatModule> type;
+	private final Class<? extends MainFormatModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface MainFormatModule extends Module {}
+	public static interface MainFormatModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
-	public static class MainFormatSubmodule extends Submodule<MainFormat, MainFormatModule> {
-		public MainFormatSubmodule(MainFormat k, MainFormatModule v) {
+	public static class MainFormatSubmodule extends Submodule<MainFormat, MainFormatModule<?>> {
+		public MainFormatSubmodule(MainFormat k, MainFormatModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static MainFormatSubmodule createSubmodule(MainFormatModule module) {
+	public static MainFormatSubmodule createSubmodule(MainFormatModule<?> module) {
 		return new MainFormatSubmodule(
 				switch (module) {
 					case Json g -> JSON;
@@ -52,7 +54,7 @@ public enum MainFormat {
 				module);
 	}
 
-	public static List<MainFormatSubmodule> createSubmodule(MainFormatModule... modules) {
+	public static List<MainFormatSubmodule> createSubmodule(MainFormatModule<?>... modules) {
 		var result = new ArrayList<MainFormatSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

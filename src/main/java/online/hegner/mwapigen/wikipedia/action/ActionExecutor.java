@@ -22,7 +22,6 @@ import online.hegner.mwapigen.wikipedia.action.modules.Query;
 import online.hegner.mwapigen.wikipedia.action.modules.QueryTokens;
 import online.hegner.mwapigen.wikipedia.action.parameters.JsonFormatversion;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
-import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.ResponseAction;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainErrorformat;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainFormat.MainFormatModule;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
@@ -34,10 +33,13 @@ import online.hegner.mwapigen.wikipedia.common.Exceptions.ApiRuntimeException;
 import online.hegner.mwapigen.wikipedia.action.common.JsonMerge;
 import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.common.HttpTransport;
-import online.hegner.mwapigen.wikipedia.common.PageCache;
-import online.hegner.mwapigen.wikipedia.common.PageIdResolver;
-import online.hegner.mwapigen.wikipedia.common.PageRef;
-import online.hegner.mwapigen.wikipedia.common.PageTitle;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWTitle;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageCache;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageIdResolver;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageRefFull;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import online.hegner.mwapigen.wikipedia.common.Retry;
 import online.hegner.mwapigen.wikipedia.common.Retry.RetryException;
 import online.hegner.mwapigen.wikipedia.common.RetryStrategy;
@@ -55,6 +57,9 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.json.JsonMapper;
 
+/**
+ * Executes generated Action API modules over a shared HTTP transport and resolves page ids/titles.
+ */
 @Slf4j
 public class ActionExecutor implements Closeable, PageIdResolver {
 
@@ -114,10 +119,16 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 		this.pageCache = Objects.requireNonNull(pageCache, "pageCache");
 	}
 
+	/**
+	 * Returns the shared HTTP transport.
+	 */
 	public HttpTransport transport() {
 		return transport;
 	}
 
+	/**
+	 * Returns the page title/id cache used by this executor.
+	 */
 	public PageCache pageCache() {
 		return pageCache;
 	}
@@ -130,7 +141,7 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 				if(mapper == null) {
 					mapper = JsonMapper.builder()
 						.injectableValues(new InjectableValues.Std()
-							.addValue(PageIdResolver.class, this))
+							.addValue(Site.class, site))
 						.build();
 					json = mapper;
 				}
@@ -151,18 +162,12 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 			.formatversion(JsonFormatversion.V_2);
 
 	/**
-	 * Runs an action and returns the response type the module declares. Throws
-	 * when the generated module has no response class; use
-	 * {@link #run(online.hegner.mwapigen.wikipedia.parameters.MainAction.MainActionModule, Class)}
-	 * with a custom DTO instead.
+	 * Runs an Action API module and returns the strongly typed response declared
+	 * by the module. Throws when the generated module has no response class; use
+	 * {@link #run(Module, Class)} with a custom DTO instead.
 	 */
-	public <T extends ApiResponse> @Nullable T run(ResponseAction<T> action) {
-		return run(action, action.responseType());
-	}
-
-	public <T extends ApiResponse> @Nullable T run(MainActionModule action) {
-		@SuppressWarnings("unchecked")
-		Class<T> model = (Class<T>) action.responseType();
+	public <RESPONSE extends ApiResponse> @Nullable RESPONSE run(Module<RESPONSE> action) {
+		var model = action.responseType();
 		if(model == null)
 			throw new IllegalArgumentException(
 				"No response type registered for "+action.getClass().getSimpleName()+"; use run(action, Class)");
@@ -183,8 +188,8 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 	 * below the requested total).
 	 */
 	@SneakyThrows
-	public <T extends ApiResponse> @Nullable T run(MainActionModule action, Class<T> model) {
-		var expected = action.responseType();
+	public <T extends ApiResponse> @Nullable T run(Module<?> action, Class<T> model) {
+		Class<?> expected = action.responseType();
 		if(expected != null && !expected.isAssignableFrom(model))
 			throw new IllegalArgumentException(
 				"Action "+action.getClass().getSimpleName()+" returns "+expected.getSimpleName()
@@ -199,7 +204,7 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 				.filter(m -> m.continuationKey() != null && m.requestedLimit() != null)
 				.distinct()
 				.toList();
-			var totals = new HashMap<Module, Long>();
+			var totals = new HashMap<Module<?>, Long>();
 			var cont = response.getContinueMap();
 			if(cont != null && !cont.isEmpty()) {
 				for(var m : limited)
@@ -242,47 +247,64 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 		}
 	}
 
+	/** {@inheritDoc} */
 	@Override
 	public Site getSite() {
 		return site;
 	}
 
+	/** {@inheritDoc} */
 	@Override
-	public void cache(PageTitle title, int id) {
+	public void cache(PageTitle title, PageId id) {
 		pageCache.put(title, id);
 	}
 
-	/** a title-only page reference bound to this executor's site */
-	public @Nullable PageRef page(String title) {
-		return createPageRef(title);
+	/** creates a title reference (convenience for string callers) */
+	public @Nullable PageTitle page(String title) {
+		return title == null || title.isBlank() ? null : PageRef.of(site, title);
 	}
 
-	/** an id-only page reference bound to this executor's site */
-	public @Nullable PageRef page(int id) {
-		return createPageRef(id);
+	/** creates a page id reference bound to this executor's site */
+	public @Nullable PageId page(int id) {
+		return id <= 0 ? null : PageRef.of(site, id);
 	}
 
-	/** a page reference with whichever of id/title are present */
+	/** creates a reference with whichever of id/title are present */
 	public @Nullable PageRef page(@Nullable Integer id, @Nullable String title) {
-		return createPageRef(id, title);
+		return PageRef.create(site, id, title == null ? null : MWTitle.of(title));
 	}
 
-	public @Nullable PageRef page(@Nullable PageTitle title) {
-		return createPageRef(title);
+	/**
+	 * Creates or normalizes a page reference for this site.
+	 */
+	public @Nullable PageTitle page(@Nullable PageTitle title) {
+		return title;
 	}
 
+	/**
+	 * Creates or normalizes a page reference for this site.
+	 */
+	public @Nullable PageTitle page(@Nullable MWTitle title) {
+		return title == null ? null : PageRef.of(site, title);
+	}
+
+	/**
+	 * Creates or normalizes a page reference for this site.
+	 */
+	public @Nullable PageId page(@Nullable PageId id) {
+		return id;
+	}
+
+	/** {@inheritDoc} */
 	@Override
-	public synchronized @Nullable Integer resolvePageId(@Nullable PageTitle title) {
+	public synchronized @Nullable PageId resolvePageId(@Nullable PageTitle title) {
 		if(title == null)
 			return null;
 		var cached = pageCache.getPageId(title);
 		if(cached != null)
 			return cached;
 		try {
-			var ref = createPageRef(title);
-			if(ref == null)
-				return null;
-			var response = run(Query.create().titles(ref), QueryResponse.class);
+			var response = run(Query.create().titles(title));
 			if(response == null)
 				return null;
 			var pages = response.getPages();
@@ -291,30 +313,28 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 			var page = pages.getFirst();
 			if(Boolean.TRUE.equals(page.getMissing()))
 				return null;
-			var id = page.getPageid();
-			if(id == null || id <= 0)
-				return null;
 			var pageRef = page.getPage();
-			var knownTitle = pageRef == null ? null : pageRef.getKnownTitle();
-			cache(title, id);
-			if(knownTitle != null)
-				cache(knownTitle, id);
-			return id;
+			if(!(pageRef instanceof PageId pageId) || pageId.getId() <= 0)
+				return null;
+			cache(title, pageId);
+			if(pageRef instanceof PageTitle knownTitle)
+				cache(knownTitle, pageId);
+			return pageId;
 		} catch(Exception e) {
 			throw new ApiRuntimeException(e);
 		}
 	}
 
+	/** {@inheritDoc} */
 	@Override
-	public synchronized @Nullable PageTitle resolveTitle(int pageid) {
+	public synchronized @Nullable PageTitle resolveTitle(@Nullable PageId pageid) {
+		if(pageid == null)
+			return null;
 		var cached = pageCache.getTitle(pageid);
 		if(cached != null)
 			return cached;
 		try {
-			var ref = createPageRef(pageid);
-			if(ref == null)
-				return null;
-			var response = run(Query.create().titles(ref), QueryResponse.class);
+			var response = run(Query.create().titles(pageid));
 			if(response == null)
 				return null;
 			var pages = response.getPages();
@@ -324,19 +344,17 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 			if(Boolean.TRUE.equals(page.getMissing()))
 				return null;
 			var pageRef = page.getPage();
-			if(pageRef == null)
+			if(!(pageRef instanceof PageTitle title))
 				return null;
-			var title = pageRef.getKnownTitle();
-			if(title != null)
-				cache(title, pageid);
+			cache(title, pageid);
 			return title;
 		} catch(Exception e) {
 			throw new ApiRuntimeException(e);
 		}
 	}
 
-	private static boolean allReached(List<Module> limited,
-			Map<Module, Long> totals, Map<String, String> continueMap) {
+	private static boolean allReached(List<Module<?>> limited,
+			Map<Module<?>, Long> totals, Map<String, String> continueMap) {
 		for(var m : limited) {
 			var key = continuationKey(m, continueMap);
 			var limit = m.requestedLimit();
@@ -351,7 +369,7 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 	 * {@code gapcontinue}), while the module reports its normal prefix
 	 * ({@code apcontinue}). Accept both.
 	 */
-	private static @Nullable String continuationKey(Module module, Map<String, String> continueMap) {
+	private static @Nullable String continuationKey(Module<?> module, Map<String, String> continueMap) {
 		var key = module.continuationKey();
 		if(key == null)
 			return null;
@@ -362,8 +380,11 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 		return null;
 	}
 
+	/**
+	 * Runs a module and returns both the response envelope and a mapped result.
+	 */
 	@SneakyThrows
-	public <T> RequestResult<T> complexRun(MainActionModule action, @Nullable String mappedField, JavaType model) {
+	public <T> RequestResult<T> complexRun(Module<?> action, @Nullable String mappedField, JavaType model) {
 
 		var res = jsonRequest(action, mappedField, null);
 		try {
@@ -378,7 +399,10 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 	}
 
 	@SneakyThrows
-	private RawRequestResult jsonRequest(MainActionModule action, @Nullable String mappedField, @Nullable Map<String, String> continueMap) {
+	private RawRequestResult jsonRequest(Module<?> action, @Nullable String mappedField, @Nullable Map<String, String> continueMap) {
+		if(!(action instanceof MainActionModule<?> mainActionModule))
+			throw new IllegalArgumentException(
+				"Module "+action.getClass().getSimpleName()+" is not a main action");
 		if(log.isDebugEnabled()) {
 			log.debug(action.toString());
 		}
@@ -393,7 +417,7 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 			var request = (action.builder().requiresPost()?ClassicRequestBuilder.post():ClassicRequestBuilder.get())
 					.setUri(site.getApiURL());
 			transport.applyDefaults(request);
-			var main =Main.create().action(action)
+			var main = Main.create().action(mainActionModule)
 				.format(FORMAT)
 				.errorformat(MainErrorformat.PLAINTEXT);
 
@@ -471,8 +495,14 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 	}
 
 	private static record RawRequestResult(WrappedResponse response, @Nullable JsonNode result) {}
+	/**
+	 * A module run result together with the top-level API envelope.
+	 */
 	public static record RequestResult<T>(WrappedResponse response, @Nullable T result) {}
 
+	/**
+	 * Returns a CSRF token for the given token type, requesting one when needed.
+	 */
 	public String requestToken(QueryTokensType token, boolean forceNewToken) {
 		synchronized(tokens) {
 			var value = forceNewToken
@@ -513,11 +543,17 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 			}
 	}
 
+	/**
+	 * Thrown when a module is not supported on the target site.
+	 */
 	@Getter
 	public static class UnsupportedModuleException extends ApiRuntimeException {
 		private final String module;
 		private final Site site;
 
+		/**
+		 * Thrown when a module is not supported on the target site.
+		 */
 		public UnsupportedModuleException(String module, Site site) {
 			super("Module "+module+" is not supported by site "+site);
 			this.module = module;
@@ -525,11 +561,17 @@ public class ActionExecutor implements Closeable, PageIdResolver {
 		}
 	}
 
+	/**
+	 * Thrown when a parameter or value is not supported on the target site.
+	 */
 	@Getter
 	public static class UnsupportedParameterException extends ApiRuntimeException {
 		private final String parameter;
 		private final Site site;
 
+		/**
+		 * Thrown when a parameter or value is not supported on the target site.
+		 */
 		public UnsupportedParameterException(String parameter, Site site) {
 			super("Parameter "+parameter+" is not supported by site "+site);
 			this.parameter = parameter;

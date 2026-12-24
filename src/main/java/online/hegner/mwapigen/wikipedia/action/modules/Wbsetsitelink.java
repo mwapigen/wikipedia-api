@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.WbsetsitelinkLinksite;
 import online.hegner.mwapigen.wikipedia.action.parameters.Wbsetsitelink_new;
@@ -26,7 +28,8 @@ import online.hegner.mwapigen.wikipedia.action.parameters.WbsetsitelinkTags;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
 
 /** Associates a page on a wiki with a Wikibase item or removes an already made such association. */
-public class Wbsetsitelink implements Module, TokenModule, MainActionModule {
+public class Wbsetsitelink
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param linksite The identifier of the site on which the page to link resides
 	 */
@@ -515,12 +518,12 @@ public class Wbsetsitelink implements Module, TokenModule, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Wbsetsitelink.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Wbsetsitelink.this);
 			return value;
 		}

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.wikipedia.Site;
 import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -121,22 +122,23 @@ public enum SetnotificationtimestampGenerator {
 	WATCHLISTRAW("watchlistraw", QueryWatchlistraw.class, Site.SET_ALL),
 	WBLISTENTITYUSAGE("wblistentityusage", QueryWblistentityusage.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends SetnotificationtimestampGeneratorModule> type;
+	private final Class<? extends SetnotificationtimestampGeneratorModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface SetnotificationtimestampGeneratorModule extends Module {}
+	public static interface SetnotificationtimestampGeneratorModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
 	public static class SetnotificationtimestampGeneratorSubmodule
 			extends Submodule<
-					SetnotificationtimestampGenerator, SetnotificationtimestampGeneratorModule> {
+					SetnotificationtimestampGenerator, SetnotificationtimestampGeneratorModule<?>> {
 		public SetnotificationtimestampGeneratorSubmodule(
-				SetnotificationtimestampGenerator k, SetnotificationtimestampGeneratorModule v) {
+				SetnotificationtimestampGenerator k, SetnotificationtimestampGeneratorModule<?> v) {
 			super(k, v);
 		}
 	}
 
 	public static SetnotificationtimestampGeneratorSubmodule createSubmodule(
-			SetnotificationtimestampGeneratorModule module) {
+			SetnotificationtimestampGeneratorModule<?> module) {
 		return new SetnotificationtimestampGeneratorSubmodule(
 				switch (module) {
 					case QueryAbusereview g -> ABUSEREVIEW;
@@ -191,7 +193,7 @@ public enum SetnotificationtimestampGenerator {
 	}
 
 	public static List<SetnotificationtimestampGeneratorSubmodule> createSubmodule(
-			SetnotificationtimestampGeneratorModule... modules) {
+			SetnotificationtimestampGeneratorModule<?>... modules) {
 		var result = new ArrayList<SetnotificationtimestampGeneratorSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

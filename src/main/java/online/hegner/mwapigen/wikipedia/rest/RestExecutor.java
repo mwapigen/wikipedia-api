@@ -24,11 +24,17 @@ public class RestExecutor {
 	private final HttpTransport transport;
 	private final Site site;
 
+	/**
+	 * Creates a REST executor over the given transport.
+	 */
 	public RestExecutor(HttpTransport transport) {
 		this.transport = transport;
 		this.site = transport.site();
 	}
 
+	/**
+	 * Executes the given action using this retry policy.
+	 */
 	@SneakyThrows
 	public <T> @Nullable T execute(RestAction<T> action) {
 		if(!action.supportedSites().contains(site))

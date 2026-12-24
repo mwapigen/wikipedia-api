@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -21,14 +24,14 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetPageByTitleLinksLanguageResponseItem extends AnyJson {
 	/** Language code */
-	private @Nullable String code;
+	private String code;
 
 	/** Translated page title in URL-friendly format */
-	private @Nullable String key;
+	private PageTitle key;
 
 	/** Translated language name */
-	private @Nullable String name;
+	private String name;
 
 	/** Translated page title in reading-friendly format */
-	private @Nullable String title;
+	private PageTitle title;
 }

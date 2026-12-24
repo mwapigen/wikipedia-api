@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryCategorymembersDir;
@@ -41,22 +43,22 @@ import online.hegner.mwapigen.wikipedia.action.parameters.WatchGenerator.WatchGe
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryCategoryMembers.php">includes/Api/ApiQueryCategoryMembers.php</a>
  */
 public class QueryCategorymembers
-		implements Module,
-				PurgeGeneratorModule,
-				QueryGeneratorModule,
-				QueryListModule,
-				SetnotificationtimestampGeneratorModule,
-				TemplatedataGeneratorModule,
-				WatchGeneratorModule {
+		implements Module<ApiResponse>,
+				PurgeGeneratorModule<ApiResponse>,
+				QueryGeneratorModule<ApiResponse>,
+				QueryListModule<ApiResponse>,
+				SetnotificationtimestampGeneratorModule<ApiResponse>,
+				TemplatedataGeneratorModule<ApiResponse>,
+				WatchGeneratorModule<ApiResponse> {
 	/**
 	 * @param title Which category to enumerate (required). Must include the
 	 *	 <kbd>{{ns:category}}:</kbd> prefix. Cannot be used together with <var>cmpageid</var>.
 	 */
-	public static QueryCategorymembers create(@NonNull ContainsPageRef title) {
+	public static QueryCategorymembers create(@NonNull MWRef title) {
 		return new QueryCategorymembers(title);
 	}
 
-	private QueryCategorymembers(@NonNull ContainsPageRef title) {
+	private QueryCategorymembers(@NonNull MWRef title) {
 		this.title = title;
 	}
 
@@ -73,7 +75,7 @@ public class QueryCategorymembers
 	private @Nullable String startsortkeyprefix;
 	private @Nullable List<QueryCategorymembersType> type;
 	private @Nullable Integer limitOverride;
-	private ContainsPageRef title;
+	private MWRef title;
 
 	/** In which direction to sort. */
 	public QueryCategorymembers dir(QueryCategorymembersDir dir) {
@@ -266,7 +268,7 @@ public class QueryCategorymembers
 		return this.type;
 	}
 
-	public ContainsPageRef getTitle() {
+	public MWRef getTitle() {
 		return this.title;
 	}
 
@@ -424,11 +426,11 @@ public class QueryCategorymembers
 		{
 			var __page_title = title;
 			if (__page_title != null) {
-				var ref = __page_title.requirePageRef();
-				if (ref.hasId()) {
-					ctx.addParameter("cmpageid", ref.getId());
+				var ref = __page_title;
+				if (ref instanceof PageId pageId) {
+					ctx.addParameter("cmpageid", pageId.getId());
 				} else {
-					ctx.addParameter("cmtitle", __page_title.requirePageTitle().toFullTitle());
+					ctx.addParameter("cmtitle", ref.toMWTitle(ctx.api()).toFullTitle());
 				}
 			}
 		}
@@ -535,12 +537,12 @@ public class QueryCategorymembers
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryCategorymembers.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryCategorymembers.this);
 			return value;
 		}

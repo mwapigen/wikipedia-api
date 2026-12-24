@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -36,7 +39,7 @@ public class PostFlaggedrevsInternalReviewByTargetRequest extends AnyJson {
 	private @Nullable String wpApprove;
 
 	/** wpEditToken parameter */
-	private @Nullable String wpEditToken;
+	private String wpEditToken;
 
 	/** wpReason parameter */
 	private @Nullable String wpReason;

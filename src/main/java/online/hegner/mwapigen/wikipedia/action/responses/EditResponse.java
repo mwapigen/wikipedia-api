@@ -9,9 +9,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.common.Exceptions;
-import online.hegner.mwapigen.wikipedia.common.PageRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageRefFull;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,17 +26,20 @@ import lombok.ToString;
 @Setter
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class EditResponse extends AnyJson implements ApiResponse, ContainsPageRef {
+public class EditResponse extends AnyJson implements ApiResponse {
 
+	/**
+	 * Possible outcomes of an edit request.
+	 */
 	public enum Result {
 		Success,
 		Failure
 	}
 
-	private @Nullable Result result;
+	private Result result;
 	@JsonUnwrapped
-	private @Nullable PageRef page;
-	private @Nullable String contentmodel;
+	private PageRefFull page;
+	private String contentmodel;
 	private @Nullable Long oldrevid;
 	private @Nullable Long newrevid;
 	private @Nullable Instant newtimestamp;
@@ -50,6 +52,7 @@ public class EditResponse extends AnyJson implements ApiResponse, ContainsPageRe
 	private @Nullable Boolean tempusercreated;
 	private @Nullable String tempusercreatedredirect;
 
+	/** {@inheritDoc} */
 	@Override
 	public void validate() {
 		if(result != Result.Success) {
@@ -57,8 +60,4 @@ public class EditResponse extends AnyJson implements ApiResponse, ContainsPageRe
 		}
 	}
 
-	@Override
-	public @Nullable PageRef toPageRef() {
-		return page;
-	}
 }

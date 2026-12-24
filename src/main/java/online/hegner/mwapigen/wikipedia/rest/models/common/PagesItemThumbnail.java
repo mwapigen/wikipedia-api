@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Information about the thumbnail image for the page, or null if no thumbnail exists. */
 @Getter
@@ -22,17 +25,17 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class PagesItemThumbnail extends AnyJson {
 	/** The length of the video, audio, or multimedia file or null for other media types */
-	private @Nullable Double duration;
+	private Double duration;
 
 	/** Maximum recommended image height in pixels or null if not available */
-	private @Nullable Long height;
+	private Long height;
 
 	/** The file type */
-	private @Nullable String mimetype;
+	private String mimetype;
 
 	/** URL to download the file. URL may start with https or //. */
-	private @Nullable String url;
+	private String url;
 
 	/** Maximum recommended image width in pixels or null if not available */
-	private @Nullable Long width;
+	private Long width;
 }

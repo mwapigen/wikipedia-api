@@ -14,12 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
 import online.hegner.mwapigen.wikipedia.action.responses.ParseResponse;
-import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.ResponseAction;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.ParseContentformat;
 import online.hegner.mwapigen.wikipedia.action.parameters.ParseContentmodel;
@@ -39,7 +39,7 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiParse.php">includes/Api/ApiParse.php</a>
  */
-public class Parse implements Module, MainActionModule, ResponseAction<ParseResponse> {
+public class Parse implements Module<ParseResponse>, MainActionModule<ParseResponse> {
 	public static Parse create() {
 		return new Parse();
 	}
@@ -76,7 +76,7 @@ public class Parse implements Module, MainActionModule, ResponseAction<ParseResp
 	private @Nullable Boolean usearticle;
 	private @Nullable ParseUseskin useskin;
 	private @Nullable String wrapoutputclass;
-	private @Nullable ContainsPageRef page;
+	private @Nullable MWRef page;
 
 	/** Content serialization format used for the input text. Only valid when used with text. */
 	public Parse contentformat(ParseContentformat contentformat) {
@@ -461,12 +461,12 @@ public class Parse implements Module, MainActionModule, ResponseAction<ParseResp
 		return this.wrapoutputclass;
 	}
 
-	public Parse page(ContainsPageRef page) {
+	public Parse page(MWRef page) {
 		this.page = page;
 		return this;
 	}
 
-	public @Nullable ContainsPageRef getPage() {
+	public @Nullable MWRef getPage() {
 		return this.page;
 	}
 
@@ -728,11 +728,11 @@ public class Parse implements Module, MainActionModule, ResponseAction<ParseResp
 		{
 			var __page_page = page;
 			if (__page_page != null) {
-				var ref = __page_page.requirePageRef();
-				if (ref.hasId()) {
-					ctx.addParameter("pageid", ref.getId());
+				var ref = __page_page;
+				if (ref instanceof PageId pageId) {
+					ctx.addParameter("pageid", pageId.getId());
 				} else {
-					ctx.addParameter("page", __page_page.requirePageTitle().toFullTitle());
+					ctx.addParameter("page", ref.toMWTitle(ctx.api()).toFullTitle());
 				}
 			}
 		}
@@ -952,12 +952,12 @@ public class Parse implements Module, MainActionModule, ResponseAction<ParseResp
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Parse.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Parse.this);
 			return value;
 		}

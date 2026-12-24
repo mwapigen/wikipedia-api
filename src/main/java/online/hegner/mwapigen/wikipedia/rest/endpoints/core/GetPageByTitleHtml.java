@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.Site;
-import online.hegner.mwapigen.wikipedia.common.PageTitle;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
 import online.hegner.mwapigen.wikipedia.rest.RestAction;
 import online.hegner.mwapigen.wikipedia.rest.RestRequestContext;
 import online.hegner.mwapigen.wikipedia.rest.RestResponseContext;
@@ -27,7 +27,7 @@ public class GetPageByTitleHtml implements RestAction<String> {
 		return new GetPageByTitleHtml(title);
 	}
 
-	public static GetPageByTitleHtml create(PageTitle title) {
+	public static GetPageByTitleHtml create(MWRef title) {
 		return new GetPageByTitleHtml(title.toFullTitle());
 	}
 

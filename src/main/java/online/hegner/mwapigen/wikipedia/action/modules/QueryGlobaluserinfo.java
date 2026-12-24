@@ -14,17 +14,19 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryGlobaluserinfoProp;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryMeta.QueryMetaModule;
 
 /** Show information about a global user. */
-public class QueryGlobaluserinfo implements Module, QueryMetaModule {
+public class QueryGlobaluserinfo implements Module<ApiResponse>, QueryMetaModule<ApiResponse> {
 	public static QueryGlobaluserinfo create() {
 		return new QueryGlobaluserinfo();
 	}
@@ -165,12 +167,12 @@ public class QueryGlobaluserinfo implements Module, QueryMetaModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryGlobaluserinfo.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryGlobaluserinfo.this);
 			return value;
 		}

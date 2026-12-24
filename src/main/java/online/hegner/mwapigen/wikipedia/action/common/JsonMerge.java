@@ -16,6 +16,9 @@ public final class JsonMerge {
 	private JsonMerge() {
 	}
 
+	/**
+	 * Structurally merges two JSON response batches.
+	 */
 	public static @Nullable JsonNode merge(@Nullable JsonNode left, @Nullable JsonNode right) {
 		if(left == null || left.isNull() || left.isMissingNode())
 			return right == null || right.isNull() || right.isMissingNode() ? null : right.deepCopy();

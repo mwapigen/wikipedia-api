@@ -14,12 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
 import online.hegner.mwapigen.wikipedia.action.responses.DeleteResponse;
-import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.ResponseAction;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.DeleteWatchlist;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
@@ -34,15 +34,15 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiDelete.php">includes/Api/ApiDelete.php</a>
  */
 public class Delete
-		implements Module, TokenModule, MainActionModule, ResponseAction<DeleteResponse> {
+		implements Module<DeleteResponse>, TokenModule, MainActionModule<DeleteResponse> {
 	/**
 	 * @param title Title of the page to delete. Cannot be used together with <var>pageid</var>.
 	 */
-	public static Delete create(@NonNull ContainsPageRef title) {
+	public static Delete create(@NonNull MWRef title) {
 		return new Delete(title);
 	}
 
-	private Delete(@NonNull ContainsPageRef title) {
+	private Delete(@NonNull MWRef title) {
 		this.title = title;
 	}
 
@@ -53,7 +53,7 @@ public class Delete
 	private @Nullable String token;
 	private @Nullable DeleteWatchlist watchlist;
 	private @Nullable Instant watchlistexpiry;
-	private ContainsPageRef title;
+	private MWRef title;
 
 	/** Delete the talk page, if it exists. */
 	public Delete deletetalk(Boolean deletetalk) {
@@ -154,7 +154,7 @@ public class Delete
 		return this.watchlistexpiry;
 	}
 
-	public ContainsPageRef getTitle() {
+	public MWRef getTitle() {
 		return this.title;
 	}
 
@@ -240,11 +240,11 @@ public class Delete
 		{
 			var __page_title = title;
 			if (__page_title != null) {
-				var ref = __page_title.requirePageRef();
-				if (ref.hasId()) {
-					ctx.addParameter("pageid", ref.getId());
+				var ref = __page_title;
+				if (ref instanceof PageId pageId) {
+					ctx.addParameter("pageid", pageId.getId());
 				} else {
-					ctx.addParameter("title", __page_title.requirePageTitle().toFullTitle());
+					ctx.addParameter("title", ref.toMWTitle(ctx.api()).toFullTitle());
 				}
 			}
 		}
@@ -307,12 +307,12 @@ public class Delete
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Delete.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Delete.this);
 			return value;
 		}

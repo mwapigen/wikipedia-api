@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -30,7 +33,7 @@ public class PostWikibaselexemeV0EntitiesLexemesByLexemeIdStatementsRequest exte
 	private @Nullable String comment;
 
 	/** statement parameter */
-	private @Nullable Map<String, JsonNode> statement;
+	private Map<String, JsonNode> statement;
 
 	/** tags parameter */
 	private @Nullable Map<String, JsonNode> tags;

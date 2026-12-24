@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Information about the user who uploaded the file */
 @Getter
@@ -22,8 +25,8 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class User extends AnyJson {
 	/** User identifier, or null for anonymous users */
-	private @Nullable Long id;
+	private Long id;
 
 	/** Username, or originating IP address for anonymous users */
-	private @Nullable String name;
+	private String name;
 }

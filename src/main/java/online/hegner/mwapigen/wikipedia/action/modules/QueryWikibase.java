@@ -14,17 +14,19 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryWikibaseProp;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryMeta.QueryMetaModule;
 
 /** Get information about the Wikibase client and the associated Wikibase repository. */
-public class QueryWikibase implements Module, QueryMetaModule {
+public class QueryWikibase implements Module<ApiResponse>, QueryMetaModule<ApiResponse> {
 	public static QueryWikibase create() {
 		return new QueryWikibase();
 	}
@@ -103,12 +105,12 @@ public class QueryWikibase implements Module, QueryMetaModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryWikibase.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryWikibase.this);
 			return value;
 		}

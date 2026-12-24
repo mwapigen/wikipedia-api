@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -24,33 +27,33 @@ public class PagesItem extends AnyJson {
 	 * Section of the target page, if the search term matched a redirect to a specific section, in
 	 * human-readable format
 	 */
-	private @Nullable String anchor;
+	private String anchor;
 
 	/** Short summary of the page topic or null if no summary exists. */
-	private @Nullable String description;
+	private String description;
 
 	/**
 	 * For /search/page, a short sample of page content with search terms tagged with `<span
 	 * class="searchmatch">`. Excerpts may end mid-sentence. For /search/title, the page title in
 	 * reading-friendly format
 	 */
-	private @Nullable String excerpt;
+	private String excerpt;
 
 	/** Page identifier */
-	private @Nullable Long id;
+	private PageId id;
 
 	/** Page title in URL-friendly format */
-	private @Nullable String key;
+	private PageTitle key;
 
 	/**
 	 * Title of the page redirected from, if the search term matched a redirect page, or else null
 	 */
 	@JsonProperty("matched_title")
-	private @Nullable String matchedTitle;
+	private PageTitle matchedTitle;
 
 	/** Information about the thumbnail image for the page, or null if no thumbnail exists. */
-	private @Nullable PagesItemThumbnail thumbnail;
+	private PagesItemThumbnail thumbnail;
 
 	/** Page title */
-	private @Nullable String title;
+	private PageTitle title;
 }

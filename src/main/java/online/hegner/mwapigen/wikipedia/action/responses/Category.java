@@ -4,12 +4,13 @@ import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 
-import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.common.NS;
-import online.hegner.mwapigen.wikipedia.common.PageRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
+import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,10 +27,12 @@ import lombok.ToString;
 @Setter
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class Category extends AnyJson implements ContainsPageRef {
+public class Category extends AnyJson {
 
-	@JsonUnwrapped
-	private @Nullable PageRef page;
+	@Getter(AccessLevel.NONE)
+	@Setter(AccessLevel.NONE)
+	@JsonProperty("title")
+	private PageTitle page;
 	private @Nullable NS ns;
 	/** hex-encoded binary sort key */
 	private @Nullable String sortkey;
@@ -39,8 +42,19 @@ public class Category extends AnyJson implements ContainsPageRef {
 	private @Nullable Boolean missing;
 	private @Nullable Boolean known;
 
-	@Override
-	public @Nullable PageRef toPageRef() {
+	/**
+	 * Returns the referenced page.
+	 */
+	@JsonIgnore
+	public PageTitle getPage() {
 		return page;
 	}
+
+	/**
+	 * Sets the referenced page.
+	 */
+	public void setPage(PageTitle page) {
+		this.page = page;
+	}
+
 }

@@ -5,10 +5,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.RequiredArgsConstructor;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import online.hegner.mwapigen.wikipedia.Site;
 
 @Getter
@@ -19,203 +19,255 @@ public enum NS {
 			false,
 			"Media:",
 			"Media",
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.DE, "Medium"), Map.entry(Site.FR, "Média"))),
-			new EnumMap<>(
-					Map.ofEntries(Map.entry(Site.DE, "Medium:"), Map.entry(Site.FR, "Média:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Medium";
+						case Site.FR -> "Média";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Medium:";
+						case Site.FR -> "Média:";
+						default -> null;
+					}),
 	SPECIAL(
 			-1,
 			false,
 			"Special:",
 			"Special",
-			new EnumMap<>(
-					Map.ofEntries(Map.entry(Site.DE, "Spezial"), Map.entry(Site.FR, "Spécial"))),
-			new EnumMap<>(
-					Map.ofEntries(Map.entry(Site.DE, "Spezial:"), Map.entry(Site.FR, "Spécial:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Spezial";
+						case Site.FR -> "Spécial";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Spezial:";
+						case Site.FR -> "Spécial:";
+						default -> null;
+					}),
 	MAIN(0, false, "", "Main", null, null),
 	TALK(
 			1,
 			true,
 			"Talk:",
 			"Talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Diskussion"), Map.entry(Site.FR, "Discussion"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Diskussion:"), Map.entry(Site.FR, "Discussion:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Diskussion";
+						case Site.FR -> "Discussion";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Diskussion:";
+						case Site.FR -> "Discussion:";
+						default -> null;
+					}),
 	USER(
 			2,
 			false,
 			"User:",
 			"User",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Benutzer"), Map.entry(Site.FR, "Utilisateur"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Benutzer:"), Map.entry(Site.FR, "Utilisateur:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Benutzer";
+						case Site.FR -> "Utilisateur";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Benutzer:";
+						case Site.FR -> "Utilisateur:";
+						default -> null;
+					}),
 	USER_TALK(
 			3,
 			true,
 			"User talk:",
 			"User talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Benutzer Diskussion"),
-							Map.entry(Site.FR, "Discussion utilisateur"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Benutzer Diskussion:"),
-							Map.entry(Site.FR, "Discussion utilisateur:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Benutzer Diskussion";
+						case Site.FR -> "Discussion utilisateur";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Benutzer Diskussion:";
+						case Site.FR -> "Discussion utilisateur:";
+						default -> null;
+					}),
 	PROJECT(
 			4,
 			false,
 			"Project:",
 			"Project",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.EN, "Wikipedia"),
-							Map.entry(Site.EN_WIKTIONARY, "Wiktionary"),
-							Map.entry(Site.DE, "Wikipedia"),
-							Map.entry(Site.FR, "Wikipédia"),
-							Map.entry(Site.COMMONS, "Commons"),
-							Map.entry(Site.WIKIDATA, "Wikidata"),
-							Map.entry(Site.META, "Meta"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.EN, "Wikipedia:"),
-							Map.entry(Site.EN_WIKTIONARY, "Wiktionary:"),
-							Map.entry(Site.DE, "Wikipedia:"),
-							Map.entry(Site.FR, "Wikipédia:"),
-							Map.entry(Site.COMMONS, "Commons:"),
-							Map.entry(Site.WIKIDATA, "Wikidata:"),
-							Map.entry(Site.META, "Meta:")))),
+			Site::getProjectNamespace,
+			Site::getProjectNamespacePrefix),
 	PROJECT_TALK(
 			5,
 			true,
 			"Project talk:",
 			"Project talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.EN, "Wikipedia talk"),
-							Map.entry(Site.EN_WIKTIONARY, "Wiktionary talk"),
-							Map.entry(Site.DE, "Wikipedia Diskussion"),
-							Map.entry(Site.FR, "Discussion Wikipédia"),
-							Map.entry(Site.COMMONS, "Commons talk"),
-							Map.entry(Site.WIKIDATA, "Wikidata talk"),
-							Map.entry(Site.META, "Meta talk"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.EN, "Wikipedia talk:"),
-							Map.entry(Site.EN_WIKTIONARY, "Wiktionary talk:"),
-							Map.entry(Site.DE, "Wikipedia Diskussion:"),
-							Map.entry(Site.FR, "Discussion Wikipédia:"),
-							Map.entry(Site.COMMONS, "Commons talk:"),
-							Map.entry(Site.WIKIDATA, "Wikidata talk:"),
-							Map.entry(Site.META, "Meta talk:")))),
+			Site::getProjectTalkNamespace,
+			Site::getProjectTalkNamespacePrefix),
 	FILE(
 			6,
 			false,
 			"File:",
 			"File",
-			new EnumMap<>(
-					Map.ofEntries(Map.entry(Site.DE, "Datei"), Map.entry(Site.FR, "Fichier"))),
-			new EnumMap<>(
-					Map.ofEntries(Map.entry(Site.DE, "Datei:"), Map.entry(Site.FR, "Fichier:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Datei";
+						case Site.FR -> "Fichier";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Datei:";
+						case Site.FR -> "Fichier:";
+						default -> null;
+					}),
 	FILE_TALK(
 			7,
 			true,
 			"File talk:",
 			"File talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Datei Diskussion"),
-							Map.entry(Site.FR, "Discussion fichier"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Datei Diskussion:"),
-							Map.entry(Site.FR, "Discussion fichier:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Datei Diskussion";
+						case Site.FR -> "Discussion fichier";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Datei Diskussion:";
+						case Site.FR -> "Discussion fichier:";
+						default -> null;
+					}),
 	MEDIAWIKI(8, false, "MediaWiki:", "MediaWiki", null, null),
 	MEDIAWIKI_TALK(
 			9,
 			true,
 			"MediaWiki talk:",
 			"MediaWiki talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "MediaWiki Diskussion"),
-							Map.entry(Site.FR, "Discussion MediaWiki"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "MediaWiki Diskussion:"),
-							Map.entry(Site.FR, "Discussion MediaWiki:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "MediaWiki Diskussion";
+						case Site.FR -> "Discussion MediaWiki";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "MediaWiki Diskussion:";
+						case Site.FR -> "Discussion MediaWiki:";
+						default -> null;
+					}),
 	TEMPLATE(
 			10,
 			false,
 			"Template:",
 			"Template",
-			new EnumMap<>(
-					Map.ofEntries(Map.entry(Site.DE, "Vorlage"), Map.entry(Site.FR, "Modèle"))),
-			new EnumMap<>(
-					Map.ofEntries(Map.entry(Site.DE, "Vorlage:"), Map.entry(Site.FR, "Modèle:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Vorlage";
+						case Site.FR -> "Modèle";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Vorlage:";
+						case Site.FR -> "Modèle:";
+						default -> null;
+					}),
 	TEMPLATE_TALK(
 			11,
 			true,
 			"Template talk:",
 			"Template talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Vorlage Diskussion"),
-							Map.entry(Site.FR, "Discussion modèle"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Vorlage Diskussion:"),
-							Map.entry(Site.FR, "Discussion modèle:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Vorlage Diskussion";
+						case Site.FR -> "Discussion modèle";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Vorlage Diskussion:";
+						case Site.FR -> "Discussion modèle:";
+						default -> null;
+					}),
 	HELP(
 			12,
 			false,
 			"Help:",
 			"Help",
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.DE, "Hilfe"), Map.entry(Site.FR, "Aide"))),
-			new EnumMap<>(
-					Map.ofEntries(Map.entry(Site.DE, "Hilfe:"), Map.entry(Site.FR, "Aide:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Hilfe";
+						case Site.FR -> "Aide";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Hilfe:";
+						case Site.FR -> "Aide:";
+						default -> null;
+					}),
 	HELP_TALK(
 			13,
 			true,
 			"Help talk:",
 			"Help talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Hilfe Diskussion"),
-							Map.entry(Site.FR, "Discussion aide"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Hilfe Diskussion:"),
-							Map.entry(Site.FR, "Discussion aide:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Hilfe Diskussion";
+						case Site.FR -> "Discussion aide";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Hilfe Diskussion:";
+						case Site.FR -> "Discussion aide:";
+						default -> null;
+					}),
 	CATEGORY(
 			14,
 			false,
 			"Category:",
 			"Category",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Kategorie"), Map.entry(Site.FR, "Catégorie"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Kategorie:"), Map.entry(Site.FR, "Catégorie:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Kategorie";
+						case Site.FR -> "Catégorie";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Kategorie:";
+						case Site.FR -> "Catégorie:";
+						default -> null;
+					}),
 	CATEGORY_TALK(
 			15,
 			true,
 			"Category talk:",
 			"Category talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Kategorie Diskussion"),
-							Map.entry(Site.FR, "Discussion catégorie"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Kategorie Diskussion:"),
-							Map.entry(Site.FR, "Discussion catégorie:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Kategorie Diskussion";
+						case Site.FR -> "Discussion catégorie";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Kategorie Diskussion:";
+						case Site.FR -> "Discussion catégorie:";
+						default -> null;
+					}),
 	THREAD(90, false, "Thread:", "Thread", null, null),
 	THREAD_TALK(91, true, "Thread talk:", "Thread talk", null, null),
 	SUMMARY(92, false, "Summary:", "Summary", null, null),
@@ -269,21 +321,33 @@ public enum NS {
 			false,
 			"Module:",
 			"Module",
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.DE, "Modul"))),
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.DE, "Modul:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Modul";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Modul:";
+						default -> null;
+					}),
 	MODULE_TALK(
 			829,
 			true,
 			"Module talk:",
 			"Module talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Modul Diskussion"),
-							Map.entry(Site.FR, "Discussion module"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.DE, "Modul Diskussion:"),
-							Map.entry(Site.FR, "Discussion module:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Modul Diskussion";
+						case Site.FR -> "Discussion module";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Modul Diskussion:";
+						case Site.FR -> "Discussion module:";
+						default -> null;
+					}),
 	PACKAGE(850, false, "Package:", "Package", null, null),
 	PACKAGE_TALK(851, true, "Package talk:", "Package talk", null, null),
 	CNBANNER(866, false, "CNBanner:", "CNBanner", null, null),
@@ -295,22 +359,46 @@ public enum NS {
 			false,
 			"Event:",
 			"Event",
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.DE, "Veranstaltung"))),
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.DE, "Veranstaltung:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Veranstaltung";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Veranstaltung:";
+						default -> null;
+					}),
 	EVENT_TALK(
 			1729,
 			true,
 			"Event talk:",
 			"Event talk",
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.DE, "Veranstaltung Diskussion"))),
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.DE, "Veranstaltung Diskussion:")))),
+			site ->
+					switch (site) {
+						case Site.DE -> "Veranstaltung Diskussion";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.DE -> "Veranstaltung Diskussion:";
+						default -> null;
+					}),
 	TOPIC(
 			2600,
 			false,
 			"Topic:",
 			"Topic",
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.FR, "Sujet"))),
-			new EnumMap<>(Map.ofEntries(Map.entry(Site.FR, "Sujet:")))),
+			site ->
+					switch (site) {
+						case Site.FR -> "Sujet";
+						default -> null;
+					},
+			site ->
+					switch (site) {
+						case Site.FR -> "Sujet:";
+						default -> null;
+					}),
 	NEWSLETTER(5500, false, "Newsletter:", "Newsletter", null, null),
 	NEWSLETTER_TALK(5501, true, "Newsletter talk:", "Newsletter talk", null, null);
 	private static final Map<String, NS> BY_NAME = new HashMap<>();
@@ -319,17 +407,21 @@ public enum NS {
 		for (var ns : values()) BY_NAME.putIfAbsent(ns.label.toLowerCase(Locale.ROOT), ns);
 		for (var ns : values()) {
 			if (ns.alternativeLabels == null) continue;
-			for (var alt : ns.alternativeLabels.values())
-				BY_NAME.putIfAbsent(alt.toLowerCase(Locale.ROOT), ns);
+			for (var site : Site.values()) {
+				var alt = ns.alternativeLabels.apply(site);
+				if (alt != null) BY_NAME.putIfAbsent(alt.toLowerCase(Locale.ROOT), ns);
+			}
 		}
+		BY_NAME.putIfAbsent("project", fromId(4));
+		BY_NAME.putIfAbsent("project talk", fromId(5));
 	}
 
 	private final int id;
 	private final boolean talk;
 	private final String prefix;
 	private final String label;
-	private final @Nullable EnumMap<Site, String> alternativeLabels;
-	private final @Nullable EnumMap<Site, String> alternativePrefixes;
+	private final @Nullable Function<Site, String> alternativeLabels;
+	private final @Nullable Function<Site, String> alternativePrefixes;
 
 	@JsonValue
 	public int getJsonValue() {

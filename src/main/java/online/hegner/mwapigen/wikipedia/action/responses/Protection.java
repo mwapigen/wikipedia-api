@@ -20,9 +20,9 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class Protection extends AnyJson {
 
-	private @Nullable String type;
-	private @Nullable String level;
+	private String type;
+	private String level;
 	/** ISO-8601 timestamp or {@code "infinity"} */
-	private @Nullable String expiry;
+	private String expiry;
 	private @Nullable Boolean cascade;
 }

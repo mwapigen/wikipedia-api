@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.wikipedia.Site;
 import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -129,19 +130,20 @@ public enum FlowSubmodule {
 			java.util.EnumSet.of(
 					Site.EN_WIKTIONARY, Site.FR, Site.COMMONS, Site.WIKIDATA, Site.MWORG));
 	private final String jsonValue;
-	private final Class<? extends FlowSubmoduleModule> type;
+	private final Class<? extends FlowSubmoduleModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface FlowSubmoduleModule extends Module {}
+	public static interface FlowSubmoduleModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
 	public static class FlowSubmoduleSubmodule
-			extends Submodule<FlowSubmodule, FlowSubmoduleModule> {
-		public FlowSubmoduleSubmodule(FlowSubmodule k, FlowSubmoduleModule v) {
+			extends Submodule<FlowSubmodule, FlowSubmoduleModule<?>> {
+		public FlowSubmoduleSubmodule(FlowSubmodule k, FlowSubmoduleModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static FlowSubmoduleSubmodule createSubmodule(FlowSubmoduleModule module) {
+	public static FlowSubmoduleSubmodule createSubmodule(FlowSubmoduleModule<?> module) {
 		return new FlowSubmoduleSubmodule(
 				switch (module) {
 					case FlowEditHeader g -> EDIT_HEADER;
@@ -168,7 +170,7 @@ public enum FlowSubmodule {
 				module);
 	}
 
-	public static List<FlowSubmoduleSubmodule> createSubmodule(FlowSubmoduleModule... modules) {
+	public static List<FlowSubmoduleSubmodule> createSubmodule(FlowSubmoduleModule<?>... modules) {
 		var result = new ArrayList<FlowSubmoduleSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

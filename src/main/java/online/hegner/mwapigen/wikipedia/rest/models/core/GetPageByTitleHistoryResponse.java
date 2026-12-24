@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Page revision history */
 @Getter
@@ -22,7 +25,7 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetPageByTitleHistoryResponse extends AnyJson {
 	/** URL to the latest revision of the page */
-	private @Nullable String latest;
+	private String latest;
 
 	/** If available, URL to get the following revisions */
 	private @Nullable String newer;
@@ -31,5 +34,5 @@ public class GetPageByTitleHistoryResponse extends AnyJson {
 	private @Nullable String older;
 
 	/** List of revisions of the page */
-	private @Nullable List<GetPageByTitleHistoryResponseRevisionsItem> revisions;
+	private List<GetPageByTitleHistoryResponseRevisionsItem> revisions;
 }

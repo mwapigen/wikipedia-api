@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /**
  * Visual indicators to use when a paragraph's location differs between the two revisions. moveInfo
@@ -25,7 +28,7 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetRevisionByFromCompareByToResponseDiffItemMoveInfo extends AnyJson {
 	/** Identifier of the paragraph described by the diff object */
-	private @Nullable String id;
+	private String id;
 
 	/**
 	 * Visual indicator of the relationship between the two locations. Use this property to display
@@ -33,11 +36,11 @@ public class GetRevisionByFromCompareByToResponseDiffItemMoveInfo extends AnyJso
 	 * than the id paragraph. 1 indicates that the linkId paragraph is higher on the page than the
 	 * id paragraph.
 	 */
-	private @Nullable Long linkDirection;
+	private Long linkDirection;
 
 	/**
 	 * Identifier of the corresponding paragraph. For type 4, the location in the `to` revision. For
 	 * type 5, the location in the `from` revision.
 	 */
-	private @Nullable String linkId;
+	private String linkId;
 }

@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.SitematrixLangprop;
 import online.hegner.mwapigen.wikipedia.action.parameters.SitematrixSiteprop;
@@ -31,7 +33,7 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * <p>API documentation: <a
  * href="https://www.mediawiki.org/wiki/Special:MyLanguage/API:Sitematrix">https://www.mediawiki.org/wiki/Special:MyLanguage/API:Sitematrix</a>
  */
-public class Sitematrix implements Module, MainActionModule {
+public class Sitematrix implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	public static Sitematrix create() {
 		return new Sitematrix();
 	}
@@ -250,12 +252,12 @@ public class Sitematrix implements Module, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Sitematrix.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Sitematrix.this);
 			return value;
 		}

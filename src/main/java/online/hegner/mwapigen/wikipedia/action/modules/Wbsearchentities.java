@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.WbsearchentitiesLanguage;
 import online.hegner.mwapigen.wikipedia.action.parameters.WbsearchentitiesProfile;
@@ -26,7 +28,7 @@ import online.hegner.mwapigen.wikipedia.action.parameters.WbsearchentitiesType;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
 
 /** Searches for entities using labels and aliases. */
-public class Wbsearchentities implements Module, MainActionModule {
+public class Wbsearchentities implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param language Search in this language. This only affects how entities are selected, not the
 	 *	 language in which the results are returned: this is controlled by the "uselang"
@@ -255,12 +257,12 @@ public class Wbsearchentities implements Module, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Wbsearchentities.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Wbsearchentities.this);
 			return value;
 		}

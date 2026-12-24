@@ -14,6 +14,7 @@ import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.io.HttpClientResponseHandler;
 import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import org.jspecify.annotations.Nullable;
+import tools.jackson.databind.InjectableValues;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -30,6 +31,9 @@ public class HttpTransport implements Closeable {
 	private final RetryStrategy retryStrategy;
 	private volatile @Nullable ObjectMapper json;
 
+	/**
+	 * Creates a transport around the supplied HTTP client.
+	 */
 	public HttpTransport(online.hegner.mwapigen.wikipedia.Site site, String oauthToken,
 			CloseableHttpClient client, boolean closeClient, RetryStrategy retryStrategy) {
 		this.site = Objects.requireNonNull(site, "site");
@@ -39,6 +43,9 @@ public class HttpTransport implements Closeable {
 		this.retryStrategy = Objects.requireNonNull(retryStrategy, "retryStrategy");
 	}
 
+	/**
+	 * Creates a default HTTP client with a shared connection pool.
+	 */
 	public static CloseableHttpClient defaultClient() {
 		return HttpClients.custom()
 			.setUserAgent("mediawiki-api-client")
@@ -48,21 +55,33 @@ public class HttpTransport implements Closeable {
 			.build();
 	}
 
+	/**
+	 * Returns the site this transport targets.
+	 */
 	public online.hegner.mwapigen.wikipedia.Site site() {
 		return site;
 	}
 
+	/**
+	 * Returns the configured retry strategy.
+	 */
 	public RetryStrategy retryStrategy() {
 		return retryStrategy;
 	}
 
+	/**
+	 * Returns the shared Jackson mapper configured for this client/transport.
+	 */
 	public ObjectMapper json() {
 		var mapper = json;
 		if(mapper == null) {
 			synchronized(this) {
 				mapper = json;
 				if(mapper == null) {
-					mapper = JsonMapper.builder().build();
+					mapper = JsonMapper.builder()
+						.injectableValues(new InjectableValues.Std()
+							.addValue(online.hegner.mwapigen.wikipedia.Site.class, site))
+						.build();
 					json = mapper;
 				}
 			}

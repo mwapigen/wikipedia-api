@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -43,7 +45,7 @@ public class QueryResponse extends AnyJson implements ApiResponse {
 	private @Nullable List<Converted> converted;
 	private @Nullable List<InterwikiTitle> interwiki;
 	private @Nullable List<BadRevId> badrevids;
-	private @Nullable List<String> pageids;
+	private @Nullable List<PageId> pageids;
 
 	/** {@code list=querypage} wrapper; the special page columns are per-page. */
 	@Getter
@@ -65,8 +67,8 @@ public class QueryResponse extends AnyJson implements ApiResponse {
 	@ToString
 	@EqualsAndHashCode
 	public static class Normalized {
-		private @Nullable String from;
-		private @Nullable String to;
+		private PageTitle from;
+		private PageTitle to;
 		private @Nullable Boolean fromencoded;
 	}
 
@@ -76,8 +78,8 @@ public class QueryResponse extends AnyJson implements ApiResponse {
 	@ToString
 	@EqualsAndHashCode
 	public static class Redirect {
-		private @Nullable String from;
-		private @Nullable String to;
+		private PageTitle from;
+		private PageTitle to;
 		private @Nullable String tofragment;
 		private @Nullable String tointerwiki;
 	}
@@ -88,8 +90,8 @@ public class QueryResponse extends AnyJson implements ApiResponse {
 	@ToString
 	@EqualsAndHashCode
 	public static class Converted {
-		private @Nullable String from;
-		private @Nullable String to;
+		private PageTitle from;
+		private PageTitle to;
 	}
 
 	/** one interwiki title from the request */
@@ -98,9 +100,9 @@ public class QueryResponse extends AnyJson implements ApiResponse {
 	@ToString
 	@EqualsAndHashCode
 	public static class InterwikiTitle {
-		private @Nullable String title;
-		private @Nullable String iw;
-		private @Nullable String url;
+		private PageTitle title;
+		private String iw;
+		private String url;
 	}
 
 	/** a revid that could not be found */
@@ -109,7 +111,7 @@ public class QueryResponse extends AnyJson implements ApiResponse {
 	@ToString
 	@EqualsAndHashCode
 	public static class BadRevId {
-		private @Nullable Long revid;
-		private @Nullable Boolean missing;
+		private Long revid;
+		private Boolean missing;
 	}
 }

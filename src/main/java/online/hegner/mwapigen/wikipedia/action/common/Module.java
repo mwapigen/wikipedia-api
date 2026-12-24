@@ -15,16 +15,31 @@ import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
-public interface Module {
+/**
+ * A generated Action API module that can build a request and describe its supported sites.
+ */
+public interface Module<RESPONSE extends ApiResponse> {
 
+	/**
+	 * Adds this module and its submodules to the supplied request context.
+	 */
 	public void buildRequest(RequestContext ctx);
 
+	/**
+	 * Returns the traversal builder for this module.
+	 */
 	public Builder builder();
 
+	/**
+	 * Returns the sites on which this module is supported.
+	 */
 	public java.util.EnumSet<online.hegner.mwapigen.wikipedia.Site> supportedSites();
 
-	/** the typed response for this action, or null when no response class exists */
-	public default @Nullable Class<? extends ApiResponse> responseType() {
+	/**
+	 * Returns the typed response class for this action, or {@code null} when
+	 * no response class is registered.
+	 */
+	public default @Nullable Class<RESPONSE> responseType() {
 		return null;
 	}
 
@@ -46,8 +61,14 @@ public interface Module {
 		return 0L;
 	}
 
+	/**
+	 * Mutable request-building context passed to generated modules.
+	 */
 	public static record RequestContext(ActionExecutor api, ClassicRequestBuilder req, String paramPrefix, boolean forceNewToken) {
 
+		/**
+		 * Adds a non-null parameter to the request.
+		 */
 		public void addParameter(String key, @Nullable Object val) {
 			if(val != null)
 				req.addParameter(paramPrefix+key, val.toString());
@@ -69,33 +90,57 @@ public interface Module {
 				throw new online.hegner.mwapigen.wikipedia.action.ActionExecutor.UnsupportedParameterException(name, api.getSite());
 		}
 
+		/**
+		 * Rejects a parameter or value that is not available on the target site.
+		 */
 		public void checkSupported(String name, online.hegner.mwapigen.wikipedia.Site... supported) {
 			var set = java.util.EnumSet.noneOf(online.hegner.mwapigen.wikipedia.Site.class);
 			java.util.Collections.addAll(set, supported);
 			checkSupported(name, set);
 		}
 
+		/**
+		 * Returns a CSRF token for the given token type, requesting one when needed.
+		 */
 		public String requestToken(QueryTokensType type) {
 			return api.requestToken(type, forceNewToken);
 		}
 
+		/**
+		 * Returns a child context with an extended parameter prefix.
+		 */
 		public RequestContext appendParamPrefix(String app) {
 			return new RequestContext(api, req, paramPrefix+app, forceNewToken);
 		}
 	}
 
+	/**
+	 * Traverses a module and its submodules.
+	 */
 	public abstract class Builder {
 
-		public abstract void forEachModule(Consumer<Module> c);
+		/**
+		 * Visits this module and all nested submodules.
+		 */
+		public abstract void forEachModule(Consumer<Module<?>> c);
 
-		public java.util.List<Module> listModules() {
-			var list = new java.util.ArrayList<Module>();
+		/**
+		 * Returns this module and all nested submodules.
+		 */
+		public java.util.List<Module<?>> listModules() {
+			var list = new java.util.ArrayList<Module<?>>();
 			forEachModule(list::add);
 			return list;
 		}
 
-		public abstract <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce);
+		/**
+		 * Maps and reduces this module and all nested submodules.
+		 */
+		public abstract <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce);
 
+		/**
+		 * Returns true when the request must use POST.
+		 */
 		public boolean requiresPost() {
 			return mapReduce(m->m.builder().internalRequiresPost(), (a,b)->a||b);
 		}

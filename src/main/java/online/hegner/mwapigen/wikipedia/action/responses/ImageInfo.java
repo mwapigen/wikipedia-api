@@ -6,7 +6,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,7 +28,7 @@ import tools.jackson.databind.JsonNode;
 public class ImageInfo extends AnyJson {
 
 	private @Nullable Instant timestamp;
-	private @Nullable String canonicaltitle;
+	private @Nullable PageTitle canonicaltitle;
 	private @Nullable String user;
 	private @Nullable Long userid;
 	private @Nullable String comment;
@@ -46,9 +49,12 @@ public class ImageInfo extends AnyJson {
 	private @Nullable List<Metadata> metadata;
 	private @Nullable List<Metadata> commonmetadata;
 	/** associative map keyed by extended-metadata name */
-	private @Nullable Map<String, JsonNode> extmetadata;
-	private @Nullable Map<String, JsonNode> thumburls;
+	private @Nullable ExtMetadata extmetadata;
+	private @Nullable Map<Integer, ThumbUrl> thumburls;
 
+	/**
+	 * One metadata entry returned by {@code prop=imageinfo}.
+	 */
 	@Getter
 	@Setter
 	@EqualsAndHashCode(callSuper = true)
@@ -56,5 +62,63 @@ public class ImageInfo extends AnyJson {
 	public static class Metadata extends AnyJson {
 		private @Nullable String name;
 		private @Nullable JsonNode value;
+	}
+
+	/**
+	 * Extended metadata returned by {@code iiprop=extmetadata}. Common keys
+	 * are typed; unknown keys remain available through
+	 * {@link AnyJson#get(String)}.
+	 */
+	@Getter
+	@Setter
+	@EqualsAndHashCode(callSuper = true)
+	@ToString(callSuper = true)
+	public static class ExtMetadata extends AnyJson {
+		@JsonProperty("ImageDescription")
+		private @Nullable ExtMetadataValue imageDescription;
+		@JsonProperty("Artist")
+		private @Nullable ExtMetadataValue artist;
+		@JsonProperty("Credit")
+		private @Nullable ExtMetadataValue credit;
+		@JsonProperty("LicenseShortName")
+		private @Nullable ExtMetadataValue licenseShortName;
+		@JsonProperty("LicenseUrl")
+		private @Nullable ExtMetadataValue licenseUrl;
+		@JsonProperty("UsageTerms")
+		private @Nullable ExtMetadataValue usageTerms;
+		@JsonProperty("Copyrighted")
+		private @Nullable ExtMetadataValue copyrighted;
+		@JsonProperty("AttributionRequired")
+		private @Nullable ExtMetadataValue attributionRequired;
+		@JsonProperty("DateTimeOriginal")
+		private @Nullable ExtMetadataValue dateTimeOriginal;
+		@JsonProperty("Categories")
+		private @Nullable ExtMetadataValue categories;
+		@JsonProperty("ObjectName")
+		private @Nullable ExtMetadataValue objectName;
+		@JsonProperty("Restrictions")
+		private @Nullable ExtMetadataValue restrictions;
+	}
+
+	/** One extended metadata value and its source. */
+	@Getter
+	@Setter
+	@EqualsAndHashCode(callSuper = true)
+	@ToString(callSuper = true)
+	public static class ExtMetadataValue extends AnyJson {
+		private @Nullable JsonNode value;
+		private @Nullable String source;
+		private @Nullable String hidden;
+	}
+
+	/** One thumbnail URL entry in {@code imageinfo.thumburls}. */
+	@Getter
+	@Setter
+	@EqualsAndHashCode(callSuper = true)
+	@ToString(callSuper = true)
+	public static class ThumbUrl extends AnyJson {
+		private @Nullable String url;
+		private @Nullable Integer width;
+		private @Nullable Integer height;
 	}
 }

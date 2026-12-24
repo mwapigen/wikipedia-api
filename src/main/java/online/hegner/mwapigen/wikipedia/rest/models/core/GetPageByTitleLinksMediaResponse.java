@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Media links for the page */
 @Getter
@@ -22,5 +25,5 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetPageByTitleLinksMediaResponse extends AnyJson {
 	/** Array of media used on the page */
-	private @Nullable List<GetPageByTitleLinksMediaResponseFilesItem> files;
+	private List<GetPageByTitleLinksMediaResponseFilesItem> files;
 }

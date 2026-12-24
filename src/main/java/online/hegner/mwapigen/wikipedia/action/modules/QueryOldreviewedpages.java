@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryOldreviewedpagesDir;
@@ -32,13 +34,13 @@ import online.hegner.mwapigen.wikipedia.action.parameters.WatchGenerator.WatchGe
 
 /** Enumerates pages that have changes pending review. */
 public class QueryOldreviewedpages
-		implements Module,
-				PurgeGeneratorModule,
-				QueryGeneratorModule,
-				QueryListModule,
-				SetnotificationtimestampGeneratorModule,
-				TemplatedataGeneratorModule,
-				WatchGeneratorModule {
+		implements Module<ApiResponse>,
+				PurgeGeneratorModule<ApiResponse>,
+				QueryGeneratorModule<ApiResponse>,
+				QueryListModule<ApiResponse>,
+				SetnotificationtimestampGeneratorModule<ApiResponse>,
+				TemplatedataGeneratorModule<ApiResponse>,
+				WatchGeneratorModule<ApiResponse> {
 	public static QueryOldreviewedpages create() {
 		return new QueryOldreviewedpages();
 	}
@@ -334,12 +336,12 @@ public class QueryOldreviewedpages
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryOldreviewedpages.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryOldreviewedpages.this);
 			return value;
 		}

@@ -14,12 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
 import online.hegner.mwapigen.wikipedia.action.responses.QueryResponse;
-import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.ResponseAction;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryExportschema;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryGenerator;
@@ -51,7 +51,7 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQuery.php">includes/Api/ApiQuery.php</a>
  */
-public class Query implements Module, MainActionModule, ResponseAction<QueryResponse> {
+public class Query implements Module<QueryResponse>, MainActionModule<QueryResponse> {
 	public static Query create() {
 		return new Query();
 	}
@@ -71,7 +71,7 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 	private @Nullable Boolean rawcontinue;
 	private @Nullable Boolean redirects;
 	private @Nullable List<Long> revids;
-	private @Nullable List<ContainsPageRef> titles;
+	private @Nullable List<MWRef> titles;
 
 	public Query converttitles(Boolean converttitles) {
 		this.converttitles = converttitles;
@@ -127,7 +127,7 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 		return this.exportschema;
 	}
 
-	public Query generator(QueryGeneratorModule generator) {
+	public Query generator(QueryGeneratorModule<?> generator) {
 		this.generator = QueryGenerator.createSubmodule(generator);
 		return this;
 	}
@@ -159,13 +159,13 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 	}
 
 	/** Which lists to get. */
-	public Query list(QueryListModule list) {
+	public Query list(QueryListModule<?> list) {
 		this.list = List.of(QueryList.createSubmodule(list));
 		return this;
 	}
 
 	/** Which lists to get. */
-	public Query list(QueryListModule... list) {
+	public Query list(QueryListModule<?>... list) {
 		this.list = QueryList.createSubmodule(list);
 		return this;
 	}
@@ -176,13 +176,13 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 	}
 
 	/** Which metadata to get. */
-	public Query meta(QueryMetaModule meta) {
+	public Query meta(QueryMetaModule<?> meta) {
 		this.meta = List.of(QueryMeta.createSubmodule(meta));
 		return this;
 	}
 
 	/** Which metadata to get. */
-	public Query meta(QueryMetaModule... meta) {
+	public Query meta(QueryMetaModule<?>... meta) {
 		this.meta = QueryMeta.createSubmodule(meta);
 		return this;
 	}
@@ -193,13 +193,13 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 	}
 
 	/** Which properties to get for the queried pages. */
-	public Query prop(QueryPropModule prop) {
+	public Query prop(QueryPropModule<?> prop) {
 		this.prop = List.of(QueryProp.createSubmodule(prop));
 		return this;
 	}
 
 	/** Which properties to get for the queried pages. */
-	public Query prop(QueryPropModule... prop) {
+	public Query prop(QueryPropModule<?>... prop) {
 		this.prop = QueryProp.createSubmodule(prop);
 		return this;
 	}
@@ -243,17 +243,17 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 		return this.revids;
 	}
 
-	public Query titles(ContainsPageRef titles) {
+	public Query titles(MWRef titles) {
 		this.titles = List.of(titles);
 		return this;
 	}
 
-	public Query titles(ContainsPageRef... titles) {
+	public Query titles(MWRef... titles) {
 		this.titles = List.of(titles);
 		return this;
 	}
 
-	public @Nullable List<ContainsPageRef> getTitles() {
+	public @Nullable List<MWRef> getTitles() {
 		return this.titles;
 	}
 
@@ -394,16 +394,17 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 		{
 			var __page_titles = titles;
 			if (__page_titles != null) {
-				if (__page_titles.stream().allMatch(cpr -> cpr.requirePageRef().hasId())) {
+				var refs = __page_titles;
+				if (refs.stream().allMatch(r -> r instanceof PageId)) {
 					String val =
-							__page_titles.stream()
-									.map(p -> Integer.toString(p.requirePageRef().getId()))
+							refs.stream()
+									.map(r -> Integer.toString(((PageId) r).getId()))
 									.collect(Collectors.joining("|"));
 					ctx.addParameter("pageids", val);
 				} else {
 					String val =
-							__page_titles.stream()
-									.map(p -> p.requirePageTitle().toFullTitle())
+							refs.stream()
+									.map(r -> r.toMWTitle(ctx.api()).toFullTitle())
 									.collect(Collectors.joining("|"));
 					ctx.addParameter("titles", val);
 				}
@@ -536,7 +537,7 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Query.this);
 			if (generator != null) {
 				generator.getValue().builder().forEachModule(c);
@@ -553,7 +554,7 @@ public class Query implements Module, MainActionModule, ResponseAction<QueryResp
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Query.this);
 			if (generator != null) {
 				value = reduce.apply(value, generator.getValue().builder().mapReduce(map, reduce));

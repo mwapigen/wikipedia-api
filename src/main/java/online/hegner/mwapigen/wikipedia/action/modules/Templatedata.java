@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.TemplatedataGenerator;
 import online.hegner.mwapigen.wikipedia.action.parameters.TemplatedataGenerator.TemplatedataGeneratorModule;
@@ -30,7 +32,7 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionM
  * <p>API documentation: <a
  * href="https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:TemplateData">https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:TemplateData</a>
  */
-public class Templatedata implements Module, MainActionModule {
+public class Templatedata implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	public static Templatedata create() {
 		return new Templatedata();
 	}
@@ -55,7 +57,7 @@ public class Templatedata implements Module, MainActionModule {
 		return this.converttitles;
 	}
 
-	public Templatedata generator(TemplatedataGeneratorModule generator) {
+	public Templatedata generator(TemplatedataGeneratorModule<?> generator) {
 		this.generator = TemplatedataGenerator.createSubmodule(generator);
 		return this;
 	}
@@ -305,7 +307,7 @@ public class Templatedata implements Module, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Templatedata.this);
 			if (generator != null) {
 				generator.getValue().builder().forEachModule(c);
@@ -313,7 +315,7 @@ public class Templatedata implements Module, MainActionModule {
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Templatedata.this);
 			if (generator != null) {
 				value = reduce.apply(value, generator.getValue().builder().mapReduce(map, reduce));

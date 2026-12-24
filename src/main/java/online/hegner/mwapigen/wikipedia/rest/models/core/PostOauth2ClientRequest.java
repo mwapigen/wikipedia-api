@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -32,7 +35,7 @@ public class PostOauth2ClientRequest extends AnyJson {
 	private @Nullable String callbackUrl;
 
 	/** A plaintext description of what the OAuth application does. */
-	private @Nullable String description;
+	private String description;
 
 	/**
 	 * Deprecated and ignored. The contact email address for the application is always taken from
@@ -42,14 +45,14 @@ public class PostOauth2ClientRequest extends AnyJson {
 
 	/** The OAuth 2.0 grant types the application may use. */
 	@JsonProperty("grant_types")
-	private @Nullable JsonNode grantTypes;
+	private JsonNode grantTypes;
 
 	/** Whether the application is a confidential client that can securely store a client secret. */
 	@JsonProperty("is_confidential")
-	private @Nullable Boolean isConfidential;
+	private Boolean isConfidential;
 
 	/** The name of the OAuth application. */
-	private @Nullable String name;
+	private String name;
 
 	/**
 	 * Whether the application is for the owner's personal use only. Owner-only clients receive an
@@ -60,7 +63,7 @@ public class PostOauth2ClientRequest extends AnyJson {
 	private @Nullable Boolean ownerOnly;
 
 	/** The permission scopes the application requests access to. */
-	private @Nullable JsonNode scopes;
+	private JsonNode scopes;
 
 	/** The OAuth protocol version the application uses. */
 	private @Nullable String version;

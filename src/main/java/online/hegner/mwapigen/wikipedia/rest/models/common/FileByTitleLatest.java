@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Information about the latest revision to the file */
 @Getter
@@ -22,8 +25,8 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class FileByTitleLatest extends AnyJson {
 	/** Last modified timestamp in ISO 8601 format */
-	private @Nullable Instant timestamp;
+	private Instant timestamp;
 
 	/** Information about the user who uploaded the file */
-	private @Nullable User user;
+	private User user;
 }

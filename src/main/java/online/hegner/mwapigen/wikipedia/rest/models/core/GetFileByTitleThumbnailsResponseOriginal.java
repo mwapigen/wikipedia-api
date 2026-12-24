@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -21,14 +24,14 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetFileByTitleThumbnailsResponseOriginal extends AnyJson {
 	/** Maximum recommended image height in pixels or null if not available */
-	private @Nullable Long height;
+	private Long height;
 
 	/** The file type */
-	private @Nullable String mediatype;
+	private String mediatype;
 
 	/** URL to download the file. URL may start with https or //. */
-	private @Nullable String url;
+	private String url;
 
 	/** Maximum recommended image width in pixels or null if not available */
-	private @Nullable Long width;
+	private Long width;
 }

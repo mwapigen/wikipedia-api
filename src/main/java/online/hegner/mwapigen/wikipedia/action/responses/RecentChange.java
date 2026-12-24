@@ -4,20 +4,16 @@ import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
-import online.hegner.mwapigen.wikipedia.common.PageRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageRef;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import tools.jackson.databind.JsonNode;
 
 /**
  * One entry of {@code list=recentchanges}; see
@@ -29,7 +25,7 @@ import tools.jackson.databind.JsonNode;
 @Setter
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class RecentChange extends AnyJson implements ContainsPageRef {
+public class RecentChange extends AnyJson {
 
 	private @Nullable String type;
 	/** integer, not NS: log entries may refer to outdated namespaces */
@@ -62,31 +58,11 @@ public class RecentChange extends AnyJson implements ContainsPageRef {
 	private @Nullable String logtype;
 	private @Nullable String logaction;
 	private @Nullable Long logid;
-	private @Nullable Map<String, JsonNode> logparams;
+	private LogEvent.@Nullable LogParams logparams;
 
 	private @Nullable Boolean actionhidden;
 	private @Nullable Boolean userhidden;
 	private @Nullable Boolean commenthidden;
 
-	/** the known page id, or null when the response only carried a title */
-	@JsonIgnore
-	public @Nullable Integer getPageid() {
-		var ref = page;
-		return ref == null ? null : ref.getPageid();
-	}
 
-	/** the title as a prefixed string, or null when the response only carried an id */
-	@JsonIgnore
-	public @Nullable String getTitle() {
-		var ref = page;
-		if(ref == null)
-			return null;
-		var title = ref.getTitle();
-		return title == null ? null : title.toFullTitle();
-	}
-
-	@Override
-	public @Nullable PageRef toPageRef() {
-		return page;
-	}
 }

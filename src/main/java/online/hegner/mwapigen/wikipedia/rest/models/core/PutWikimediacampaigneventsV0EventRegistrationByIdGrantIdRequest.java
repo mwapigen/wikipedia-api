@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -22,7 +25,7 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 public class PutWikimediacampaigneventsV0EventRegistrationByIdGrantIdRequest extends AnyJson {
 	/** grant_id parameter */
 	@JsonProperty("grant_id")
-	private @Nullable String grantId;
+	private String grantId;
 
 	/**
 	 * CSRF token. *Required** if authenticating via the MediaWiki-Session-CookieSessionProvider

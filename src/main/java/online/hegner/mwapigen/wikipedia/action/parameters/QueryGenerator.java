@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.wikipedia.Site;
 import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -121,19 +122,20 @@ public enum QueryGenerator {
 	WATCHLISTRAW("watchlistraw", QueryWatchlistraw.class, Site.SET_ALL),
 	WBLISTENTITYUSAGE("wblistentityusage", QueryWblistentityusage.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends QueryGeneratorModule> type;
+	private final Class<? extends QueryGeneratorModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface QueryGeneratorModule extends Module {}
+	public static interface QueryGeneratorModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
 	public static class QueryGeneratorSubmodule
-			extends Submodule<QueryGenerator, QueryGeneratorModule> {
-		public QueryGeneratorSubmodule(QueryGenerator k, QueryGeneratorModule v) {
+			extends Submodule<QueryGenerator, QueryGeneratorModule<?>> {
+		public QueryGeneratorSubmodule(QueryGenerator k, QueryGeneratorModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static QueryGeneratorSubmodule createSubmodule(QueryGeneratorModule module) {
+	public static QueryGeneratorSubmodule createSubmodule(QueryGeneratorModule<?> module) {
 		return new QueryGeneratorSubmodule(
 				switch (module) {
 					case QueryAbusereview g -> ABUSEREVIEW;
@@ -187,7 +189,8 @@ public enum QueryGenerator {
 				module);
 	}
 
-	public static List<QueryGeneratorSubmodule> createSubmodule(QueryGeneratorModule... modules) {
+	public static List<QueryGeneratorSubmodule> createSubmodule(
+			QueryGeneratorModule<?>... modules) {
 		var result = new ArrayList<QueryGeneratorSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

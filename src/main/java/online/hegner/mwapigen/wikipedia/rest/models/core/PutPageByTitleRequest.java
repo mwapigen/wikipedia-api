@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import online.hegner.mwapigen.wikipedia.rest.models.common.*;
 
 @Getter
@@ -25,7 +28,7 @@ public class PutPageByTitleRequest extends AnyJson {
 	 * Reason for editing the page. To allow the comment to be filled in by the server, use
 	 * "comment: null."
 	 */
-	private @Nullable String comment;
+	private String comment;
 
 	/** Page content format: wikitext (default), css, javascript, json, or text. */
 	@JsonProperty("content_model")
@@ -38,7 +41,7 @@ public class PutPageByTitleRequest extends AnyJson {
 	private @Nullable PageLatest latest;
 
 	/** Page content in the format specified by the content_model property */
-	private @Nullable String source;
+	private String source;
 
 	/**
 	 * CSRF token. *Required** if authenticating via the MediaWiki-Session-CookieSessionProvider

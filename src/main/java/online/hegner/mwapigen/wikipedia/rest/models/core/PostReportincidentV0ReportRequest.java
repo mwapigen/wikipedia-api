@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -30,7 +33,7 @@ public class PostReportincidentV0ReportRequest extends AnyJson {
 	private @Nullable String directReport;
 
 	/** incidentType parameter */
-	private @Nullable String incidentType;
+	private String incidentType;
 
 	/** page parameter */
 	private @Nullable String page;
@@ -42,7 +45,7 @@ public class PostReportincidentV0ReportRequest extends AnyJson {
 	private @Nullable String reportedUser;
 
 	/** revisionId parameter */
-	private @Nullable Long revisionId;
+	private Long revisionId;
 
 	/** somethingElseDetails parameter */
 	private @Nullable String somethingElseDetails;

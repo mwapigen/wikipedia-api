@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.wikipedia.Site;
 import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -107,18 +108,19 @@ public enum QueryProp {
 	VIDEOINFO("videoinfo", QueryVideoinfo.class, Site.SET_ALL),
 	WBENTITYUSAGE("wbentityusage", QueryWbentityusage.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends QueryPropModule> type;
+	private final Class<? extends QueryPropModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface QueryPropModule extends Module {}
+	public static interface QueryPropModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
-	public static class QueryPropSubmodule extends Submodule<QueryProp, QueryPropModule> {
-		public QueryPropSubmodule(QueryProp k, QueryPropModule v) {
+	public static class QueryPropSubmodule extends Submodule<QueryProp, QueryPropModule<?>> {
+		public QueryPropSubmodule(QueryProp k, QueryPropModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static QueryPropSubmodule createSubmodule(QueryPropModule module) {
+	public static QueryPropSubmodule createSubmodule(QueryPropModule<?> module) {
 		return new QueryPropSubmodule(
 				switch (module) {
 					case QueryCategories g -> CATEGORIES;
@@ -162,7 +164,7 @@ public enum QueryProp {
 				module);
 	}
 
-	public static List<QueryPropSubmodule> createSubmodule(QueryPropModule... modules) {
+	public static List<QueryPropSubmodule> createSubmodule(QueryPropModule<?>... modules) {
 		var result = new ArrayList<QueryPropSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

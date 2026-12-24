@@ -7,5 +7,8 @@ package online.hegner.mwapigen.wikipedia.common;
  */
 public interface ApiResponse {
 
+	/**
+	 * Validates this response and throws on invalid data.
+	 */
 	public default void validate() {}
 }

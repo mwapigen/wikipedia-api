@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Page history edit count */
 @Getter
@@ -22,8 +25,8 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetPageByTitleHistoryCountsByTypeResponse extends AnyJson {
 	/** Number of edit counts of the specified type */
-	private @Nullable Long count;
+	private Long count;
 
 	/** Whether the actual edit count exceeded the allowed limit for that type */
-	private @Nullable Boolean limit;
+	private Boolean limit;
 }

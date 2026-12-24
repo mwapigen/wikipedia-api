@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.Site;
-import online.hegner.mwapigen.wikipedia.common.PageTitle;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
 import online.hegner.mwapigen.wikipedia.rest.RestAction;
 import online.hegner.mwapigen.wikipedia.rest.RestRequestContext;
 import online.hegner.mwapigen.wikipedia.rest.RestResponseContext;
@@ -33,7 +33,7 @@ public class GetPageByTitleHistoryCountsByType
 		return new GetPageByTitleHistoryCountsByType(title, type);
 	}
 
-	public static GetPageByTitleHistoryCountsByType create(PageTitle title, String type) {
+	public static GetPageByTitleHistoryCountsByType create(MWRef title, String type) {
 		return new GetPageByTitleHistoryCountsByType(title.toFullTitle(), type);
 	}
 

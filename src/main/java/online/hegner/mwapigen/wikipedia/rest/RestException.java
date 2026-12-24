@@ -12,6 +12,9 @@ public class RestException extends ApiException {
 	private final @Nullable String errorKey;
 	private final @Nullable String responseBody;
 
+	/**
+	 * Creates a REST exception for the given status and payload.
+	 */
 	public RestException(int status, @Nullable String errorKey, String message,
 			@Nullable String responseBody) {
 		super(message);

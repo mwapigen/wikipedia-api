@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -37,14 +40,14 @@ public class GetRevisionByFromCompareByToResponseDiffItem extends AnyJson {
 	private @Nullable GetRevisionByFromCompareByToResponseDiffItemMoveInfo moveInfo;
 
 	/** Location of the line in bytes from the beginning of the page */
-	private @Nullable GetRevisionByFromCompareByToResponseDiffItemOffset offset;
+	private GetRevisionByFromCompareByToResponseDiffItemOffset offset;
 
 	/**
 	 * Text of the line, including content from both revisions. For a line containing text that
 	 * differs between the two revisions, use highlightRanges to visually indicate added and removed
 	 * text. For a line containing a new line, the API returns "" (empty string).
 	 */
-	private @Nullable String text;
+	private String text;
 
 	/**
 	 * Type of change, one of the following:
@@ -60,5 +63,5 @@ public class GetRevisionByFromCompareByToResponseDiffItem extends AnyJson {
 	 *	   word-level differences between the two revisions.
 	 * </ul>
 	 */
-	private @Nullable Long type;
+	private Long type;
 }

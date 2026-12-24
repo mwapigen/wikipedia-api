@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryVideoinfoProp;
@@ -29,7 +31,7 @@ import online.hegner.mwapigen.wikipedia.action.parameters.QueryProp.QueryPropMod
  * <p>API documentation: <a
  * href="https://www.mediawiki.org/wiki/Special:MyLanguage/API:Videoinfo">https://www.mediawiki.org/wiki/Special:MyLanguage/API:Videoinfo</a>
  */
-public class QueryVideoinfo implements Module, QueryPropModule {
+public class QueryVideoinfo implements Module<ApiResponse>, QueryPropModule<ApiResponse> {
 	public static QueryVideoinfo create() {
 		return new QueryVideoinfo();
 	}
@@ -436,12 +438,12 @@ public class QueryVideoinfo implements Module, QueryPropModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryVideoinfo.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryVideoinfo.this);
 			return value;
 		}

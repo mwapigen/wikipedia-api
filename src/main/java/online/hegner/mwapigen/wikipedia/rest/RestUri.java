@@ -7,10 +7,16 @@ import java.nio.charset.StandardCharsets;
 public final class RestUri {
 	private RestUri() {}
 
+	/**
+	 * Encodes a value for use as a URL path segment.
+	 */
 	public static String encodeSegment(String value) {
 		return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
 	}
 
+	/**
+	 * Encodes a value for use in a URL query string.
+	 */
 	public static String encodeQuery(String value) {
 		return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
 	}

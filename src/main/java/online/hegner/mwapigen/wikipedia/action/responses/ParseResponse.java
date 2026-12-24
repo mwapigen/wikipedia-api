@@ -6,13 +6,14 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.common.NS;
-import online.hegner.mwapigen.wikipedia.common.PageRef;
-import online.hegner.mwapigen.wikipedia.common.PageTitle;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageRefFull;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,10 +30,10 @@ import tools.jackson.databind.JsonNode;
 @Setter
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class ParseResponse extends AnyJson implements ApiResponse, ContainsPageRef {
+public class ParseResponse extends AnyJson implements ApiResponse {
 
 	@JsonUnwrapped
-	private @Nullable PageRef page;
+	private @Nullable PageRefFull page;
 	private @Nullable Long revid;
 
 	private @Nullable String text;
@@ -55,7 +56,7 @@ public class ParseResponse extends AnyJson implements ApiResponse, ContainsPageR
 	private @Nullable String displaytitle;
 	private @Nullable String subtitle;
 	private @Nullable String headhtml;
-	private @Nullable Map<String, JsonNode> jsconfigvars;
+	private @Nullable JsConfigVars jsconfigvars;
 	private @Nullable String encodedjsconfigvars;
 	private @Nullable Map<String, String> indicators;
 	private @Nullable List<String> modules;
@@ -73,75 +74,135 @@ public class ParseResponse extends AnyJson implements ApiResponse, ContainsPageR
 	private @Nullable Boolean textdeleted;
 	private @Nullable Boolean textsuppressed;
 
-	@Override
-	public @Nullable PageRef toPageRef() {
-		return page;
-	}
 
+	/**
+	 * One category entry returned by {@code action=parse}.
+	 */
 	@Getter
 	@Setter
 	@ToString
 	@EqualsAndHashCode
 	public static class ParseCategory {
 		private @Nullable String sortkey;
-		private @Nullable String category;
+		private PageTitle category;
 		private @Nullable Boolean hidden;
 		private @Nullable Boolean missing;
 		private @Nullable Boolean known;
 	}
 
+	/**
+	 * One internal or template link returned by {@code action=parse}.
+	 */
 	@Getter
 	@Setter
 	@ToString
 	@EqualsAndHashCode
 	public static class ParseLink {
 		private @Nullable NS ns;
-		private @Nullable PageTitle title;
+		private PageTitle title;
 		private @Nullable Boolean exists;
 	}
 
+	/**
+	 * One language link returned by {@code action=parse}.
+	 */
 	@Getter
 	@Setter
 	@ToString
 	@EqualsAndHashCode
 	public static class ParseLangLink {
-		private @Nullable String lang;
-		private @Nullable String url;
-		private @Nullable String langname;
-		private @Nullable String autonym;
-		private @Nullable String title;
+		private String lang;
+		private String url;
+		private String langname;
+		private String autonym;
+		private PageTitle title;
 	}
 
+	/**
+	 * One interwiki link returned by {@code action=parse}.
+	 */
 	@Getter
 	@Setter
 	@ToString
 	@EqualsAndHashCode
 	public static class ParseIWLink {
-		private @Nullable String prefix;
-		private @Nullable String url;
-		private @Nullable String title;
+		private String prefix;
+		private String url;
+		private PageTitle title;
 	}
 
+	/**
+	 * One section entry returned by {@code action=parse}.
+	 */
 	@Getter
 	@Setter
 	@ToString
 	@EqualsAndHashCode
 	public static class ParseSection {
-		private @Nullable Integer toclevel;
-		private @Nullable Integer level;
-		private @Nullable String line;
-		private @Nullable String number;
-		private @Nullable String index;
-		private @Nullable Integer byteoffset;
-		private @Nullable String anchor;
+		private Integer toclevel;
+		private Integer level;
+		private String line;
+		private String number;
+		private String index;
+		private Integer byteoffset;
+		private String anchor;
 	}
 
+	/**
+	 * One head item entry returned by {@code action=parse}.
+	 */
 	@Getter
 	@Setter
 	@ToString
 	@EqualsAndHashCode
 	public static class ParseHeadItem {
-		private @Nullable String tag;
-		private @Nullable String content;
+		private String tag;
+		private String content;
+	}
+
+	/** Common MediaWiki JS config variables; unknown keys remain in AnyJson. */
+	@Getter
+	@Setter
+	@EqualsAndHashCode(callSuper = true)
+	@ToString(callSuper = true)
+	public static class JsConfigVars extends AnyJson {
+		@JsonProperty("wgPageName")
+		private @Nullable String wgPageName;
+		@JsonProperty("wgTitle")
+		private @Nullable String wgTitle;
+		@JsonProperty("wgNamespaceNumber")
+		private @Nullable Integer wgNamespaceNumber;
+		@JsonProperty("wgArticleId")
+		private @Nullable Long wgArticleId;
+		@JsonProperty("wgCurRevisionId")
+		private @Nullable Long wgCurRevisionId;
+		@JsonProperty("wgRevisionId")
+		private @Nullable Long wgRevisionId;
+		@JsonProperty("wgIsArticle")
+		private @Nullable Boolean wgIsArticle;
+		@JsonProperty("wgIsRedirect")
+		private @Nullable Boolean wgIsRedirect;
+		@JsonProperty("wgPageContentLanguage")
+		private @Nullable String wgPageContentLanguage;
+		@JsonProperty("wgPageContentModel")
+		private @Nullable String wgPageContentModel;
+		@JsonProperty("wgCanonicalNamespace")
+		private @Nullable String wgCanonicalNamespace;
+		@JsonProperty("wgAction")
+		private @Nullable String wgAction;
+		@JsonProperty("wgUserName")
+		private @Nullable String wgUserName;
+		@JsonProperty("wgUserGroups")
+		private @Nullable List<String> wgUserGroups;
+		@JsonProperty("wgCategories")
+		private @Nullable List<String> wgCategories;
+		@JsonProperty("wgServer")
+		private @Nullable String wgServer;
+		@JsonProperty("wgScriptPath")
+		private @Nullable String wgScriptPath;
+		@JsonProperty("wgSiteName")
+		private @Nullable String wgSiteName;
+		@JsonProperty("wgDBname")
+		private @Nullable String wgDBname;
 	}
 }

@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 /** Revision used as the base for comparison */
 @Getter
@@ -22,12 +25,12 @@ import online.hegner.mwapigen.wikipedia.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class To extends AnyJson {
 	/** Revision identifier */
-	private @Nullable Long id;
+	private Long id;
 
 	/** Preprocessor sections for the revision, without template expansion */
-	private @Nullable List<SectionsItem> sections;
+	private List<SectionsItem> sections;
 
 	/** Role for the slot being compared (always 'main') */
 	@JsonProperty("slot_role")
-	private @Nullable String slotRole;
+	private String slotRole;
 }

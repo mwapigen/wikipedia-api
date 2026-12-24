@@ -14,10 +14,12 @@ import online.hegner.mwapigen.wikipedia.action.common.Module;
 import online.hegner.mwapigen.wikipedia.action.common.Module.RequestContext;
 import online.hegner.mwapigen.wikipedia.action.common.Submodule;
 import online.hegner.mwapigen.wikipedia.action.common.TokenModule;
-import online.hegner.mwapigen.wikipedia.common.ContainsPageRef;
 import online.hegner.mwapigen.wikipedia.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.wikipedia.common.NS;
 import online.hegner.mwapigen.wikipedia.common.UserGroup;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction;
 import online.hegner.mwapigen.wikipedia.action.parameters.MainAction.MainActionModule;
@@ -35,7 +37,7 @@ import online.hegner.mwapigen.wikipedia.action.parameters.MainFormat.MainFormatS
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiMain.php">includes/Api/ApiMain.php</a>
  */
-public class Main implements Module {
+public class Main implements Module<ApiResponse> {
 	public static Main create() {
 		return new Main();
 	}
@@ -66,7 +68,7 @@ public class Main implements Module {
 	 * Which action to perform. This parameter should be sent as part of the request URL (not the
 	 * POST body) for ease of use in debugging, analytics, and request routing or filtering.
 	 */
-	public Main action(MainActionModule action) {
+	public Main action(MainActionModule<?> action) {
 		this.action = MainAction.createSubmodule(action);
 		return this;
 	}
@@ -220,7 +222,7 @@ public class Main implements Module {
 	}
 
 	/** The format of the output. */
-	public Main format(MainFormatModule format) {
+	public Main format(MainFormatModule<?> format) {
 		this.format = MainFormat.createSubmodule(format);
 		return this;
 	}
@@ -675,7 +677,7 @@ public class Main implements Module {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Main.this);
 			if (action != null) {
 				action.getValue().builder().forEachModule(c);
@@ -686,7 +688,7 @@ public class Main implements Module {
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Main.this);
 			if (action != null) {
 				value = reduce.apply(value, action.getValue().builder().mapReduce(map, reduce));

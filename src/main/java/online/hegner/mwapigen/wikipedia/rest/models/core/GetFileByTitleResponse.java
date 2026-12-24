@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 import online.hegner.mwapigen.wikipedia.rest.models.common.*;
 
 /** Information about the file */
@@ -27,24 +30,24 @@ public class GetFileByTitleResponse extends AnyJson {
 	 * may start with https or //.
 	 */
 	@JsonProperty("file_description_url")
-	private @Nullable String fileDescriptionUrl;
+	private String fileDescriptionUrl;
 
 	/** Information about the latest revision to the file */
-	private @Nullable FileByTitleLatest latest;
+	private FileByTitleLatest latest;
 
 	/** Information about the file's original format */
-	private @Nullable Original original;
+	private Original original;
 
 	/** Information about the file's preferred format */
-	private @Nullable Original preferred;
+	private Original preferred;
 
 	/** Information about the file's thumbnail format */
-	private @Nullable Original thumbnail;
+	private Original thumbnail;
 
 	/**
 	 * File title. To format the title, replace spaces with underscores, and then URL-encode the
 	 * result (example: File%3AFennec_Fox.jpg). In the API sandbox, replace spaces with underscores,
 	 * but do not URL-encode (example: File:Fennec_Fox.jpg).
 	 */
-	private @Nullable String title;
+	private PageTitle title;
 }

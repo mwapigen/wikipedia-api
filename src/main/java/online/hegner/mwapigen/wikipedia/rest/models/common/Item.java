@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.wikipedia.common.AnyJson;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageId;
+import online.hegner.mwapigen.wikipedia.common.pageref.MWRef;
+import online.hegner.mwapigen.wikipedia.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -28,14 +31,14 @@ public class Item extends AnyJson {
 	 * whitespace characters between the last child and closing tag. All of these positions and
 	 * widths are measured in UTF-8 bytes.
 	 */
-	private @Nullable List<Double> dsr;
+	private List<Double> dsr;
 
 	/** Additional information specific to the lint error type */
-	private @Nullable JsonNode params;
+	private JsonNode params;
 
 	/** Information about which template was being processed */
-	private @Nullable JsonNode templateInfo;
+	private JsonNode templateInfo;
 
 	/** Lint error type */
-	private @Nullable String type;
+	private String type;
 }
