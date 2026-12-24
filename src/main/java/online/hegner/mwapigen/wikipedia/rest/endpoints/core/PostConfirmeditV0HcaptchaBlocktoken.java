@@ -53,14 +53,7 @@ public class PostConfirmeditV0HcaptchaBlocktoken implements RestAction<Void> {
 
 	@Override
 	public EnumSet<Site> supportedSites() {
-		return EnumSet.of(
-				Site.EN,
-				Site.EN_WIKTIONARY,
-				Site.DE,
-				Site.FR,
-				Site.COMMONS,
-				Site.WIKIDATA,
-				Site.META);
+		return Site.SET_ALL;
 	}
 
 	@Override
